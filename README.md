@@ -22,3 +22,18 @@ npm run build   # site estático em dist/
 - `tests/` testes com Vitest
 
 Anúncios: defina `PUBLIC_ADSENSE_CLIENT` no ambiente de build para ativar os espaços de AdSense.
+
+## Publicação na VM
+
+O site é estático: a VM só precisa do Node 22 pra gerar o build e de um servidor web pra servir a pasta `dist/`.
+
+1. Primeira vez:
+   ```bash
+   sudo git clone https://github.com/eduardoluiz7/canivetin /srv/canivetin
+   sudo chown -R $USER /srv/canivetin
+   cd /srv/canivetin && ./deploy/atualizar.sh
+   ```
+2. Copie o trecho de `deploy/Caddyfile` pro Caddyfile da VM e rode `sudo systemctl reload caddy` (ou use `deploy/nginx.conf` se a VM usa Nginx).
+3. No DNS do canivetin.com.br, crie um registro `A` de `ferramentas` apontando pro IP da VM.
+
+Pra atualizar depois: `cd /srv/canivetin && ./deploy/atualizar.sh`. O Caddy já serve o build novo, sem reiniciar nada.

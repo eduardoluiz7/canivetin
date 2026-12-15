@@ -1,0 +1,19 @@
+# Trecho para o Caddyfile da VM (normalmente /etc/caddy/Caddyfile).
+# Troque /srv/canivetin pelo caminho onde o repositório foi clonado.
+ferramentas.canivetin.com.br {
+	root * /srv/canivetin/dist
+	encode zstd gzip
+
+	# As páginas são geradas como /calculadora-rescisao.html, servidas sem o .html
+	try_files {path} {path}.html {path}/index.html
+
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+
+	file_server
+}
