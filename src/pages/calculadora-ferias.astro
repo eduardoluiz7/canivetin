@@ -177,7 +177,7 @@ const faq = [
 
 <script>
   import { calcularDecimo, calcularFerias } from '../lib/ferias';
-  import { $, brl, lerMoeda, ligarCamposMoeda, linhaValor } from '../lib/ui';
+  import { $, brl, lerMoeda, ligarCamposMoeda, linhaValor, registrarUso } from '../lib/ui';
 
   const formF = $<HTMLFormElement>('form-ferias');
   const formD = $<HTMLFormElement>('form-decimo');
@@ -224,6 +224,7 @@ const faq = [
       return vazioOuErro('f', r.erro);
     }
     vazioOuErro('f', null);
+    registrarUso('usou-ferias');
     $('f-liquido').textContent = brl.format(r.liquido);
     const linhas = [
       linhaValor('Férias', brl.format(r.ferias), { detalhe: `${r.dias} dias` }),
@@ -262,6 +263,7 @@ const faq = [
       return vazioOuErro('d', r.erro);
     }
     vazioOuErro('d', null);
+    registrarUso('usou-13');
     $('d-p1').textContent = brl.format(r.primeiraParcela);
     $('d-p2').textContent = brl.format(r.segundaParcela);
     $('d-linhas').replaceChildren(

@@ -58,3 +58,23 @@ export function hojeISO() {
   const h = new Date();
   return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
 }
+
+declare global {
+  interface Window {
+    goatcounter?: { count?: (o: { path: string; title?: string; event?: boolean }) => void };
+  }
+}
+
+const jaRegistrados = new Set<string>();
+
+/**
+ * Conta um uso da ferramenta (uma vez por visita à página) como evento no GoatCounter.
+ * Não envia nenhum valor digitado, só o nome do evento.
+ */
+export function registrarUso(evento: string) {
+  if (jaRegistrados.has(evento)) return;
+  const gc = window.goatcounter;
+  if (!gc?.count) return;
+  jaRegistrados.add(evento);
+  gc.count({ path: evento, title: evento, event: true });
+}

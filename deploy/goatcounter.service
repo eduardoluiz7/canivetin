@@ -1,0 +1,14 @@
+# /etc/systemd/system/goatcounter.service
+[Unit]
+Description=GoatCounter (analytics do canivetin)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/apps/goatcounter
+ExecStart=/usr/local/bin/goatcounter serve -listen 127.0.0.1:8081 -tls proxy -db sqlite+/home/ubuntu/apps/goatcounter/goatcounter.sqlite3
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -253,6 +253,7 @@ const faq = [
 <script>
   import { calcularRescisao, type Aviso, type Motivo, type Linha } from '../lib/rescisao';
   import { formatarData } from '../lib/datas';
+  import { registrarUso } from '../lib/ui';
 
   const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const pct = (n: number) => `${Math.round(n * 100)}%`;
@@ -417,6 +418,7 @@ const faq = [
       return;
     }
 
+    registrarUso('usou-rescisao');
     $('total-liquido').textContent = brl.format(r.liquido);
     $('linhas-proventos').replaceChildren(...r.proventos.map((l) => linhaTabela(l, false)));
     $('total-proventos').textContent = brl.format(r.totalProventos);

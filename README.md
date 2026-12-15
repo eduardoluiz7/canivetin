@@ -25,7 +25,7 @@ npm run build   # site estático em dist/
 - `src/pages/` uma página por ferramenta, com o texto explicativo e o FAQ
 - `tests/` testes com Vitest
 
-Anúncios: defina `PUBLIC_ADSENSE_CLIENT` no ambiente de build para ativar os espaços de AdSense.
+Variáveis de build (veja `.env.example`): `PUBLIC_GOATCOUNTER_URL` liga o analytics ([deploy/ANALYTICS.md](deploy/ANALYTICS.md)) e `PUBLIC_ADSENSE_CLIENT` ativa os espaços de AdSense.
 
 ## Publicação na VM
 

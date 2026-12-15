@@ -168,7 +168,7 @@ const faq = [
 
 <script>
   import { calcularFreela, type Regime } from '../lib/freela';
-  import { $, brl, lerMoeda, ligarCamposMoeda, linhaValor } from '../lib/ui';
+  import { $, brl, lerMoeda, ligarCamposMoeda, linhaValor, registrarUso } from '../lib/ui';
 
   const form = $<HTMLFormElement>('form');
   const num = (v: FormDataEntryValue | null, padrao = 0) => {
@@ -209,6 +209,7 @@ const faq = [
     }
     $('vazio').hidden = true;
     $('detalhes').hidden = false;
+    registrarUso('usou-freela');
     $('hora').textContent = brl.format(r.valorHora);
     $('dia').textContent = brl.format(r.valorDia);
 

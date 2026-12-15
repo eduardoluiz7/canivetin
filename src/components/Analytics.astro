@@ -1,0 +1,9 @@
+---
+/**
+ * GoatCounter: estatística sem cookies, que dispensa banner de consentimento.
+ * Só carrega quando PUBLIC_GOATCOUNTER_URL estiver definido no build,
+ * por exemplo https://analytics.canivetin.com.br
+ */
+const base = import.meta.env.PUBLIC_GOATCOUNTER_URL?.replace(/\/$/, '');
+---
+{base && <script is:inline async data-goatcounter={`${base}/count`} src={`${base}/count.js`}></script>}

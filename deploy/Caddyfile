@@ -17,3 +17,8 @@ ferramentas.canivetin.com.br {
 
 	file_server
 }
+
+# Analytics (GoatCounter), serve todos os apps do canivetin.
+analytics.canivetin.com.br {
+	reverse_proxy 127.0.0.1:8081
+}

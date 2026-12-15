@@ -169,7 +169,7 @@ const faq = [
 <script>
   import qrcode from 'qrcode-generator';
   import { gerarPix, type TipoChave } from '../lib/pix';
-  import { $, brl, lerMoeda, ligarCamposMoeda } from '../lib/ui';
+  import { $, brl, lerMoeda, ligarCamposMoeda, registrarUso } from '../lib/ui';
 
   const form = $<HTMLFormElement>('form');
   const PLACEHOLDER: Record<TipoChave, string> = {
@@ -229,6 +229,7 @@ const faq = [
       $('mostra-chave').textContent = '—';
       return;
     }
+    registrarUso('usou-pix');
     codigoAtual = r.codigo;
     svgAtual = montarSvg(r.codigo);
     $('qr').innerHTML = svgAtual;
@@ -246,6 +247,7 @@ const faq = [
 
   $('baixar-svg').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([svgAtual], { type: 'image/svg+xml' }));
+    registrarUso('pix-baixou-svg');
     baixar('qr-code-pix.svg', url);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
@@ -260,6 +262,7 @@ const faq = [
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, 0, 0, 1024, 1024);
       URL.revokeObjectURL(url);
+      registrarUso('pix-baixou-png');
       baixar('qr-code-pix.png', c.toDataURL('image/png'));
     };
     img.src = url;
@@ -269,6 +272,7 @@ const faq = [
   $('copiar').addEventListener('click', async () => {
     const botao = $<HTMLButtonElement>('copiar');
     try {
+      registrarUso('pix-copiou');
       await navigator.clipboard.writeText(codigoAtual);
       botao.textContent = 'Copiado';
     } catch {

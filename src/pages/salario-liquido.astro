@@ -128,7 +128,7 @@ const faq = [
 
 <script>
   import { calcularSalario } from '../lib/salario';
-  import { $, brl, el, lerMoeda, ligarCamposMoeda, linhaValor, pct } from '../lib/ui';
+  import { $, brl, el, lerMoeda, ligarCamposMoeda, linhaValor, pct, registrarUso } from '../lib/ui';
 
   const form = $<HTMLFormElement>('form');
 
@@ -155,6 +155,7 @@ const faq = [
       outrosDescontos: lerMoeda(String(dados.get('outros') ?? '')) ?? 0,
     });
 
+    registrarUso('usou-salario-liquido');
     $('liquido').textContent = brl.format(r.liquido);
     const linhas = [
       linhaValor('Salário bruto', brl.format(r.bruto)),
