@@ -1,0 +1,38 @@
+---
+import Guia from '../layouts/Guia.astro';
+const faq = [
+  { pergunta: 'Qual a idade para ser jovem aprendiz?', resposta: 'De 14 a 24 anos, pela Lei da Aprendizagem (Lei 10.097/2000). Para pessoas com deficiência, não há idade máxima. É preciso estar matriculado na escola, se ainda não concluiu o ensino médio.' },
+  { pergunta: 'Jovem aprendiz precisa de experiência?', resposta: 'Não. O programa existe justamente para o primeiro contato com o trabalho. O currículo deve mostrar escolaridade, turno disponível, cursos e atividades.' },
+  { pergunta: 'Coloco o turno em que estudo?', resposta: 'Sim. A jornada do aprendiz não pode atrapalhar a escola, então a empresa precisa saber em que turno você está livre.' },
+  { pergunta: 'Onde encontro vagas de jovem aprendiz?', resposta: 'Em entidades formadoras como CIEE, Senac, Senai, Espro e Rede Cidadã, nos sites de carreira das empresas e nas plataformas de vagas.' },
+];
+---
+<Guia
+  slug="modelo-curriculo-jovem-aprendiz"
+  title="Modelo de currículo jovem aprendiz para preencher e baixar | Canivetin"
+  description="Modelo de currículo de jovem aprendiz pronto para editar: o que colocar sem experiência, turno disponível, cursos e exemplo completo. Baixe em PDF grátis."
+  h1="Currículo de jovem aprendiz"
+  lead="Um currículo simples, de uma página, com escola, turno disponível e o que você já faz fora da sala de aula."
+  exemplo="jovem-aprendiz"
+  faq={faq}
+>
+  <h2>O que não pode faltar</h2>
+  <ul>
+    <li><strong>Nome, telefone e e-mail.</strong> Se o telefone for de um responsável, avise no currículo.</li>
+    <li><strong>Escolaridade e série atual</strong>, com o nome da escola.</li>
+    <li><strong>Turno disponível.</strong> Se estuda de manhã, diga que está livre à tarde.</li>
+    <li><strong>Cursos</strong>, mesmo curtos: informática, atendimento, inglês.</li>
+    <li><strong>Atividades:</strong> ajudar em casa no negócio da família, voluntariado, esportes, projetos da escola.</li>
+  </ul>
+
+  <h2>Objetivo e resumo</h2>
+  <p>No campo de cargo, escreva simplesmente "Jovem aprendiz". No resumo, conte sua idade, série, turno disponível e duas qualidades que você consegue mostrar com exemplos.</p>
+
+  <h2>Dicas que fazem diferença</h2>
+  <ul>
+    <li>Uma página basta. Ninguém espera currículo longo de aprendiz.</li>
+    <li>Use um e-mail com seu nome. Crie um novo se o atual for apelido.</li>
+    <li>Não precisa de foto, RG ou CPF no currículo. Esses documentos são pedidos depois, na contratação.</li>
+    <li>Leve o currículo impresso também, se for entregar pessoalmente.</li>
+  </ul>
+</Guia>

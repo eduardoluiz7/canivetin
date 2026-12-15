@@ -1,0 +1,24 @@
+---
+/** Campo de texto ligado ao currículo pelo atributo data-campo. */
+interface Props {
+  rotulo: string;
+  campo: string;
+  tipo?: 'text' | 'email' | 'tel' | 'url' | 'area';
+  dica?: string;
+  ajuda?: string;
+  auto?: string;
+  linhas?: number;
+  class?: string;
+}
+const { rotulo, campo, tipo = 'text', dica, ajuda, auto = 'off', linhas = 4, class: cls = '' } = Astro.props;
+const id = `c-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class={cls}>
+  <label class="campo-label" for={id} data-para={campo}>{rotulo}</label>
+  {tipo === 'area' ? (
+    <textarea id={id} class="campo area" data-campo={campo} rows={linhas} placeholder={dica} autocomplete={auto} spellcheck="true"></textarea>
+  ) : (
+    <input id={id} class="campo" type={tipo} data-campo={campo} placeholder={dica} autocomplete={auto} spellcheck={tipo === 'text' ? 'true' : 'false'} />
+  )}
+  {ajuda && <p class="campo-ajuda">{ajuda}</p>}
+</div>

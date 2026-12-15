@@ -1,0 +1,52 @@
+---
+import Guia from '../layouts/Guia.astro';
+const faq = [
+  { pergunta: 'Qual a ordem certa das seções do currículo?', resposta: 'Cabeçalho com nome e contato, resumo, experiência profissional, formação, cursos, habilidades e idiomas. Quem ainda não tem experiência pode colocar a formação logo depois do resumo.' },
+  { pergunta: 'Currículo precisa ter foto?', resposta: 'Não. No Brasil a foto só entra quando a vaga pede, como em algumas funções de atendimento ou modelo. Sem foto, a avaliação fica no que você sabe fazer.' },
+  { pergunta: 'Devo colocar pretensão salarial?', resposta: 'Só se o anúncio pedir. Nesse caso, coloque uma faixa no e-mail ou no campo do formulário da vaga, não no currículo.' },
+  { pergunta: 'Posso usar o mesmo currículo para todas as vagas?', resposta: 'Pode, mas vale ajustar o cargo, o resumo e as habilidades para cada tipo de vaga. No gerador, use <strong>Opções → Duplicar este</strong> para manter versões diferentes.' },
+];
+---
+<Guia
+  slug="como-fazer-curriculo"
+  title="Como fazer um currículo: passo a passo com exemplo (2026) | Canivetin"
+  description="Aprenda a fazer um currículo do zero: o que colocar em cada seção, como descrever experiências com resultados, o que não colocar e como passar nos sistemas de triagem."
+  h1="Como fazer um currículo, passo a passo"
+  lead="Um bom currículo é curto, fácil de ler em 30 segundos e mostra o que você conseguiu fazer, não só onde trabalhou."
+  exemplo="geral"
+  faq={faq}
+>
+  <h2>1. Cabeçalho: nome e contato</h2>
+  <p>No topo vão seu nome completo, a vaga que você procura (ou seu cargo atual), e-mail, telefone com DDD e cidade. LinkedIn é bem-vindo se o perfil estiver atualizado. Endereço completo não é mais necessário: a cidade basta.</p>
+  <p>Use um e-mail com seu nome. <strong>maria.souza@</strong> passa outra impressão que <strong>mariazinha_gatinha@</strong>.</p>
+
+  <h2>2. Resumo em 2 a 4 frases</h2>
+  <p>É o primeiro texto que o recrutador lê. Diga quem você é profissionalmente, o resultado ou a habilidade de que mais se orgulha e o que procura. Evite frases que servem para qualquer pessoa, como "sou proativo e dinâmico".</p>
+  <p><strong>Fraco:</strong> "Profissional dedicado, em busca de novos desafios."<br /><strong>Melhor:</strong> "Vendedor com 4 anos em varejo de eletrônicos, acima da meta em 9 dos últimos 12 meses. Procuro vaga de vendas consultivas."</p>
+
+  <h2>3. Experiência: realizações, não tarefas</h2>
+  <p>Liste da mais recente para a mais antiga, com cargo, empresa, cidade e mês e ano de entrada e saída. Embaixo de cada uma, de 2 a 5 linhas com o que você <em>fez</em> e o resultado. Comece cada linha com um verbo no passado e coloque números sempre que possível.</p>
+  <ul>
+    <li>Em vez de "Responsável pelo estoque", escreva "Reorganizei o estoque por curva ABC e reduzi em 30% o tempo de separação".</li>
+    <li>Em vez de "Atendimento ao cliente", escreva "Atendi cerca de 60 clientes por dia, com nota 4,8 na pesquisa de satisfação".</li>
+  </ul>
+  <p>Se precisar de inspiração, veja a <a href="/verbos-de-acao-curriculo">lista de verbos de ação por área</a>.</p>
+
+  <h2>4. Formação e cursos</h2>
+  <p>Coloque a formação mais alta (e a que está cursando), com instituição e ano de conclusão ou "cursando". Cursos livres entram numa seção à parte: priorize os que têm a ver com a vaga e os mais recentes.</p>
+
+  <h2>5. Habilidades e idiomas</h2>
+  <p>Liste de 5 a 15 habilidades concretas: programas, técnicas, certificações. Use as mesmas palavras dos anúncios de vaga, porque é por elas que os sistemas de triagem procuram. Nos idiomas, seja honesto no nível: ele pode ser testado na entrevista.</p>
+
+  <h2>O que não colocar</h2>
+  <ul>
+    <li>CPF, RG, estado civil, idade, filhos, religião.</li>
+    <li>Foto, a não ser que a vaga peça.</li>
+    <li>Salário atual ou pretensão (só se pedirem, e fora do currículo).</li>
+    <li>Motivo de saída de cada emprego.</li>
+    <li>Experiências de mais de 10 a 15 anos atrás que não têm relação com a vaga.</li>
+  </ul>
+
+  <h2>Formato que os sistemas de triagem leem</h2>
+  <p>Empresas como as que usam Gupy, Kenoby ou Solides passam o currículo por um sistema antes de alguém ler. Para não perder informação no caminho, use uma coluna só, títulos de seção comuns ("Experiência profissional", "Formação") e envie em PDF com texto selecionável, não uma foto do currículo. Os modelos do <a href="/">gerador do Canivetin</a> já saem assim.</p>
+</Guia>

@@ -1,0 +1,29 @@
+---
+import { guias } from '../data/paginas';
+const ano = new Date().getFullYear();
+---
+<footer class="mt-24 border-t border-linha bg-folha">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-12 text-sm text-grafite sm:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1fr] sm:px-8">
+    <div class="max-w-xs">
+      <p class="font-serif text-lg font-semibold text-tinta">canivetin</p>
+      <p class="mt-2">Gerador de currículo grátis e sem cadastro. O que você escreve fica salvo só neste navegador e não é enviado pra nenhum servidor.</p>
+    </div>
+    <div>
+      <p class="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-cinza">Guias e modelos</p>
+      <ul class="space-y-2">
+        {guias.map((g) => <li><a class="hover:text-cobalto" href={`/${g.slug}`}>{g.nome}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <p class="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-cinza">Canivetin</p>
+      <ul class="space-y-2">
+        <li><a class="hover:text-cobalto" href="https://ferramentas.canivetin.com.br">Calculadoras, PDF e imagem</a></li>
+        <li><a class="hover:text-cobalto" href="https://ferramentas.canivetin.com.br/calculadora-rescisao">Calculadora de rescisão</a></li>
+        <li><a class="hover:text-cobalto" href="https://ferramentas.canivetin.com.br/foto-3x4">Foto 3x4</a></li>
+        <li><a class="hover:text-cobalto" href="/sobre">Sobre</a></li>
+        <li><a class="hover:text-cobalto" href="/privacidade">Privacidade</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="mx-auto max-w-6xl px-5 pb-10 text-xs text-cinza sm:px-8">© {ano} Canivetin.</div>
+</footer>
