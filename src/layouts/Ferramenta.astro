@@ -21,7 +21,7 @@ interface Props {
 
 const { slug, title, description, h1, lead, nomeApp, faq, categoria = 'FinanceApplication' } = Astro.props;
 const atual = ferramentas.find((f) => f.slug === slug)!;
-const relacionadas = ferramentas.filter((f) => f.slug !== slug);
+const relacionadas = ferramentas.filter((f) => f.slug !== slug && f.categoria === atual.categoria);
 const site = 'https://ferramentas.canivetin.com.br';
 const url = `${site}/${slug}`;
 

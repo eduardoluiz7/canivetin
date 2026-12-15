@@ -1,0 +1,191 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+import Segmentos from '../components/Segmentos.astro';
+
+const faq = [
+  {
+    pergunta: 'Quanto a imagem diminui?',
+    resposta:
+      'Depende da foto. Uma foto de celular de 4 MB costuma cair pra algo entre 300 KB e 800 KB com largura de 1920 pixels e qualidade 80, sem diferença visível na tela.',
+  },
+  {
+    pergunta: 'JPG ou WebP?',
+    resposta:
+      'WebP fica uns 25% a 35% menor que JPG com a mesma qualidade e funciona em todos os navegadores atuais. Use JPG quando o arquivo for pra um sistema antigo ou um formulário que só aceita JPG.',
+  },
+  {
+    pergunta: 'Serve pra formulários com limite de tamanho?',
+    resposta:
+      'Serve. Muitos sites de inscrição e de órgãos públicos aceitam no máximo 1 MB ou 500 KB. Diminua a largura e a qualidade até o tamanho final ficar abaixo do limite.',
+  },
+  {
+    pergunta: 'As fotos são enviadas pra algum lugar?',
+    resposta: 'Não. A compressão é feita pelo seu navegador, e os dados de localização (GPS) da foto original são descartados no arquivo novo.',
+  },
+];
+---
+
+<Ferramenta
+  slug="comprimir-imagem"
+  title="Comprimir e redimensionar imagem online grátis | Canivetin"
+  description="Diminua o tamanho de fotos JPG, PNG e WebP, mudando a largura e a qualidade. Várias de uma vez, grátis e sem enviar as imagens."
+  h1="Comprimir imagem"
+  lead="Deixe fotos mais leves pra mandar por e-mail, subir em formulários ou usar num site, sem perder qualidade visível."
+  nomeApp="Comprimir imagem"
+  categoria="PhotographyApplication"
+  faq={faq}
+>
+  <div slot="ferramenta">
+    <div class="max-w-3xl">
+      <ArquivoEntrada id="entrada" accept="image/*" multiple titulo="Escolha as imagens" ajuda="JPG, PNG ou WebP. Pode escolher várias." />
+    </div>
+    <div id="area" class="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]" hidden>
+      <form id="opcoes" class="space-y-6 lg:sticky lg:top-6" novalidate>
+        <Segmentos
+          nome="largura"
+          legenda="Largura máxima"
+          opcoes={[{ valor: '0', rotulo: 'Original' }, { valor: '2560', rotulo: '2560' }, { valor: '1920', rotulo: '1920' }, { valor: '1280', rotulo: '1280' }]}
+          marcado="1920"
+          ajuda="Em pixels. Fotos menores que isso não aumentam."
+        />
+        <Segmentos nome="formato" legenda="Formato" opcoes={[{ valor: 'image/jpeg', rotulo: 'JPG' }, { valor: 'image/webp', rotulo: 'WebP' }]} />
+        <div>
+          <div class="flex items-baseline justify-between">
+            <label for="qualidade" class="campo-label">Qualidade</label>
+            <span class="num text-sm text-grafite" id="qualidade-valor">80</span>
+          </div>
+          <input id="qualidade" name="qualidade" type="range" min="40" max="95" value="80" class="w-full accent-cobalto" />
+        </div>
+        <div class="rounded-md bg-folha px-4 py-3 ring-1 ring-linha">
+          <p class="text-sm text-grafite">Total</p>
+          <p class="num mt-0.5 text-lg font-medium" id="total">—</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="baixar-todas" class="botao botao-principal h-11 px-5 text-base">Baixar todas</button>
+          <button type="button" id="limpar" class="botao h-11">Limpar</button>
+        </div>
+      </form>
+      <ul id="lista" class="divide-y divide-linha border-t-2 border-tinta"></ul>
+    </div>
+  </div>
+
+  <h2>Como comprimir uma imagem</h2>
+  <p>
+    Escolha as imagens e ajuste a largura máxima e a qualidade. O tamanho novo de cada uma aparece na hora, junto com quanto diminuiu. Quando estiver bom, baixe uma por uma ou todas num .zip.
+  </p>
+  <h3>Que largura usar</h3>
+  <ul>
+    <li><strong>1280 px:</strong> WhatsApp, e-mail e formulários com limite de tamanho.</li>
+    <li><strong>1920 px:</strong> sites, blogs e apresentações em tela cheia.</li>
+    <li><strong>2560 px ou original:</strong> quando a foto ainda pode ser impressa ou recortada.</li>
+  </ul>
+</Ferramenta>
+
+<script>
+  import { baixar, baixarVarios, canvasParaBlob, carregarImagem, ehImagem, formatarBytes, ligarEntrada, semExtensao } from '../lib/arquivos';
+  import { ICONE, botaoIcone } from '../lib/icones';
+  import { $, el, registrarUso } from '../lib/ui';
+
+  interface Item { nome: string; original: number; img: HTMLImageElement; saida: Blob | null; dims: string }
+  let itens: Item[] = [];
+  let versao = 0;
+
+  const opcoes = () => {
+    const d = new FormData($<HTMLFormElement>('opcoes'));
+    return { largura: Number(d.get('largura')), formato: String(d.get('formato')), qualidade: Number(d.get('qualidade')) / 100 };
+  };
+  const extensao = (tipo: string) => (tipo === 'image/webp' ? 'webp' : 'jpg');
+
+  async function comprimir(it: Item, o: ReturnType<typeof opcoes>) {
+    const { naturalWidth: w, naturalHeight: h } = it.img;
+    const escala = o.largura && w > o.largura ? o.largura / w : 1;
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * escala);
+    c.height = Math.round(h * escala);
+    const ctx = c.getContext('2d')!;
+    if (o.formato === 'image/jpeg') {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(it.img, 0, 0, c.width, c.height);
+    it.dims = `${c.width}×${c.height}`;
+    return canvasParaBlob(c, o.formato, o.qualidade);
+  }
+
+  async function processar() {
+    const v = ++versao;
+    const o = opcoes();
+    $('qualidade-valor').textContent = String(Math.round(o.qualidade * 100));
+    for (const it of itens) {
+      const blob = await comprimir(it, o);
+      if (v !== versao) return; // as opções mudaram no meio, recomeça
+      it.saida = blob;
+      desenhar();
+    }
+    if (itens.length) registrarUso('usou-comprimir-imagem');
+  }
+
+  function desenhar() {
+    $('area').hidden = itens.length === 0;
+    const o = opcoes();
+    const antes = itens.reduce((t, i) => t + i.original, 0);
+    const depois = itens.reduce((t, i) => t + (i.saida?.size ?? 0), 0);
+    $('total').textContent = depois ? `${formatarBytes(antes)} → ${formatarBytes(depois)}` : '—';
+    $('lista').replaceChildren(
+      ...itens.map((it) => {
+        const li = el('li', 'flex items-center gap-3 py-3');
+        const prev = el('div', 'size-14 shrink-0 overflow-hidden rounded-md bg-linha');
+        const im = el('img', 'size-full object-cover');
+        im.src = it.img.src;
+        im.alt = '';
+        prev.append(im);
+        const info = el('div', 'min-w-0 flex-1');
+        info.append(el('p', 'truncate font-medium', `${semExtensao(it.nome)}.${extensao(o.formato)}`));
+        const linha = el('p', 'num text-sm text-cinza');
+        if (it.saida) {
+          const reducao = 1 - it.saida.size / it.original;
+          linha.append(`${formatarBytes(it.original)} → ${formatarBytes(it.saida.size)} · ${it.dims} `);
+          linha.append(
+            el('span', reducao > 0 ? 'font-medium text-verde' : 'text-vermelho', reducao > 0 ? `−${Math.round(reducao * 100)}%` : `+${Math.round(-reducao * 100)}%`),
+          );
+        } else linha.textContent = 'Comprimindo…';
+        info.append(linha);
+        li.append(prev, info);
+        if (it.saida) li.append(botaoIcone('Baixar', ICONE.baixar, () => baixar(`${semExtensao(it.nome)}.${extensao(o.formato)}`, it.saida!)));
+        return li;
+      }),
+    );
+  }
+
+  ligarEntrada(
+    'entrada',
+    async (arquivos) => {
+      for (const f of arquivos) {
+        try {
+          itens.push({ nome: f.name, original: f.size, img: await carregarImagem(f), saida: null, dims: '' });
+        } catch {
+          /* formato que o navegador não abre: ignora */
+        }
+      }
+      desenhar();
+      processar();
+    },
+    ehImagem,
+  );
+
+  $('opcoes').addEventListener('input', () => {
+    itens.forEach((i) => (i.saida = null));
+    desenhar();
+    processar();
+  });
+  $('baixar-todas').addEventListener('click', () => {
+    const ext = extensao(opcoes().formato);
+    baixarVarios('imagens-comprimidas.zip', itens.filter((i) => i.saida).map((i) => ({ nome: `${semExtensao(i.nome)}.${ext}`, dados: i.saida! })));
+  });
+  $('limpar').addEventListener('click', () => {
+    itens = [];
+    desenhar();
+  });
+</script>

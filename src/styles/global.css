@@ -1,25 +1,35 @@
 @import 'tailwindcss';
-@import '@fontsource/ibm-plex-sans/latin-400.css';
-@import '@fontsource/ibm-plex-sans/latin-500.css';
-@import '@fontsource/ibm-plex-sans/latin-600.css';
-@import '@fontsource/ibm-plex-sans/latin-400-italic.css';
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/public-sans/latin-400.css';
+@import '@fontsource/public-sans/latin-500.css';
+@import '@fontsource/public-sans/latin-600.css';
+@import '@fontsource/public-sans/latin-400-italic.css';
+@import '@fontsource/atkinson-hyperlegible-mono/latin-400.css';
+@import '@fontsource/atkinson-hyperlegible-mono/latin-500.css';
+@import '@fontsource-variable/source-serif-4/opsz.css';
 
 @theme {
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
 
-  --color-papel: #f4f1ea;
-  --color-folha: #fbfaf6;
-  --color-tinta: #1a1916;
-  --color-grafite: #57534a;
-  --color-cinza: #8a857a;
-  --color-linha: #ddd7cb;
-  --color-linha-forte: #c4bdae;
-  --color-vermelho: #c8231b;
-  --color-vermelho-escuro: #9e1a13;
-  --color-verde: #2f6b3a;
+  /* Fundo levemente frio, superfícies brancas, texto azul-marinho. */
+  --color-papel: #f6f7fb;
+  --color-folha: #ffffff;
+  --color-tinta: #0e1530;
+  --color-grafite: #3e4663;
+  --color-cinza: #737a91;
+  --color-linha: #e2e5ee;
+  --color-linha-forte: #c8cddc;
+  /* Cor da marca: cobalto. Amarelo só como marca-texto. */
+  --color-cobalto: #2342d6;
+  --color-cobalto-escuro: #1a32a6;
+  --color-cobalto-claro: #e8ecfd;
+  --color-amarelo: #ffd43b;
+  --color-amarelo-claro: #fff3c4;
+  /* Vermelho só pra valores negativos e erros. */
+  --color-vermelho: #c2362b;
+  --color-vermelho-escuro: #962a21;
+  --color-verde: #23784a;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -37,16 +47,20 @@
     line-height: 1.55;
   }
   ::selection {
-    background: #f3d3cf;
+    background: var(--color-amarelo-claro);
   }
   :focus-visible {
-    outline: 2px solid var(--color-vermelho);
+    outline: 2px solid var(--color-cobalto);
     outline-offset: 2px;
   }
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
   h3 {
-    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   p {
@@ -58,7 +72,15 @@
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
+  }
+
+  /* Marca-texto amarelo atrás do número principal de cada resultado. */
+  .destaque {
+    background-image: linear-gradient(transparent 58%, var(--color-amarelo) 58%, var(--color-amarelo) 92%, transparent 92%);
+    padding: 0 0.08em;
+    margin: 0 -0.08em;
+    box-decoration-break: clone;
   }
 
   /* Texto corrido das páginas: limite de ~65 caracteres por linha. */
@@ -68,7 +90,7 @@
   }
   .texto h2 {
     color: var(--color-tinta);
-    font-size: 1.375rem;
+    font-size: 1.625rem;
     font-weight: 600;
     line-height: 1.25;
     margin-top: 3rem;
@@ -114,8 +136,12 @@
     text-decoration-color: var(--color-linha-forte);
     text-underline-offset: 3px;
   }
+  .texto a {
+    color: var(--color-cobalto);
+    text-decoration-color: rgb(35 66 214 / 0.35);
+  }
   .texto a:hover {
-    text-decoration-color: var(--color-vermelho);
+    text-decoration-color: var(--color-cobalto);
   }
 
   .campo-label {
@@ -135,7 +161,7 @@
     padding: 0 0.75rem;
     background: var(--color-folha);
     border: 1px solid var(--color-linha-forte);
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: 1rem;
     color: var(--color-tinta);
     transition: border-color 150ms ease;
@@ -145,8 +171,8 @@
   }
   .campo:focus {
     outline: none;
-    border-color: var(--color-tinta);
-    box-shadow: 0 0 0 3px rgb(26 25 22 / 0.08);
+    border-color: var(--color-cobalto);
+    box-shadow: 0 0 0 3px rgb(35 66 214 / 0.15);
   }
   .campo[aria-invalid='true'] {
     border-color: var(--color-vermelho);
@@ -158,7 +184,7 @@
     display: grid;
     gap: 1px;
     border: 1px solid var(--color-linha-forte);
-    border-radius: 6px;
+    border-radius: 8px;
     overflow: hidden;
     background: var(--color-linha);
   }
@@ -184,16 +210,17 @@
     pointer-events: none;
   }
   .segmentos label:has(input:checked) {
-    background: var(--color-tinta);
-    color: var(--color-papel);
+    background: var(--color-cobalto);
+    color: #fff;
+    font-weight: 500;
   }
   .segmentos label:has(input:focus-visible) {
-    outline: 2px solid var(--color-vermelho);
+    outline: 2px solid var(--color-tinta);
     outline-offset: -2px;
   }
   @media (hover: hover) and (pointer: fine) {
     .segmentos label:hover:not(:has(input:checked)) {
-      background: #efebe2;
+      background: var(--color-cobalto-claro);
       color: var(--color-tinta);
     }
   }
@@ -203,5 +230,96 @@
   }
   .pressionavel:active {
     transform: scale(0.97);
+  }
+
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 2.5rem;
+    padding: 0 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-linha-forte);
+    background: var(--color-folha);
+    color: var(--color-tinta);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+  }
+  .botao:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .botao-principal {
+    background: var(--color-cobalto);
+    border-color: var(--color-cobalto);
+    color: #fff;
+  }
+  .botao:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .botao:not(:disabled):not(.botao-principal):hover {
+      border-color: var(--color-cinza);
+    }
+    .botao-principal:not(:disabled):hover {
+      background: var(--color-cobalto-escuro);
+    }
+  }
+
+  /* Grade de miniaturas das ferramentas de PDF e imagem. */
+  .miniaturas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 1.25rem;
+  }
+  .miniatura {
+    border-radius: 10px;
+    transition: opacity 150ms ease;
+  }
+  .miniatura .moldura {
+    position: relative;
+    display: flex;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    border: 1px solid var(--color-linha);
+    border-radius: 10px;
+    background: var(--color-folha);
+    overflow: hidden;
+  }
+  .miniatura .moldura > canvas,
+  .miniatura .moldura > img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto !important;
+    height: auto !important;
+    box-shadow: 0 1px 3px rgb(14 21 48 / 0.18);
+    transition: transform 200ms var(--ease-out);
+  }
+  .miniatura.apagada .moldura {
+    opacity: 0.35;
+  }
+  .miniatura.levantada {
+    opacity: 0.4;
+  }
+  .miniatura.alvo .moldura {
+    border-color: var(--color-cobalto);
+    box-shadow: 0 0 0 2px var(--color-cobalto);
+  }
+  .miniatura[draggable='true'] .moldura {
+    cursor: grab;
+  }
+  .miniatura.selecionada .moldura {
+    border-color: var(--color-cobalto);
+    box-shadow: 0 0 0 2px var(--color-cobalto);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .miniatura .moldura > canvas {
+      transition: none;
+    }
   }
 }

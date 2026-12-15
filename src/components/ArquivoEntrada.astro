@@ -1,0 +1,33 @@
+---
+/** Área de soltar arquivos. O comportamento vem de ligarEntrada() em src/lib/arquivos.ts. */
+interface Props { id: string; accept: string; multiple?: boolean; titulo: string; ajuda: string; compacto?: boolean }
+const { id, accept, multiple = false, titulo, ajuda, compacto = false } = Astro.props;
+---
+<label id={id} class:list={['entrada group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-linha-forte bg-folha text-center', compacto ? 'gap-1 px-5 py-6' : 'gap-2 px-6 py-12']}>
+  <input type="file" accept={accept} multiple={multiple} class="sr-only" />
+  <svg class="mb-1 size-8 text-cobalto" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M16 21V7m0 0-5.5 5.5M16 7l5.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M6 19v4.5A2.5 2.5 0 0 0 8.5 26h15a2.5 2.5 0 0 0 2.5-2.5V19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+  </svg>
+  <span class="text-[1.0625rem] font-semibold"><span class="text-cobalto underline decoration-cobalto/30 underline-offset-4">{titulo}</span> ou arraste aqui</span>
+  <span class="text-sm text-cinza">{ajuda}</span>
+</label>
+
+<style>
+  .entrada {
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .entrada:has(input:focus-visible) {
+    outline: 2px solid var(--color-cobalto);
+    outline-offset: 2px;
+  }
+  .entrada[data-arrastando] {
+    border-color: var(--color-cobalto);
+    background: var(--color-cobalto-claro);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .entrada:hover {
+      border-color: var(--color-cobalto);
+    }
+  }
+</style>

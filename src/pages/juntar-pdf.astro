@@ -1,0 +1,160 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+
+const faq = [
+  {
+    pergunta: 'Meus arquivos são enviados pra algum servidor?',
+    resposta:
+      'Não. Os PDFs são lidos e juntados pelo seu próprio navegador. Dá pra conferir: depois que a página carrega, a ferramenta funciona até com a internet desligada.',
+  },
+  {
+    pergunta: 'Tem limite de arquivos ou de tamanho?',
+    resposta:
+      'Não há limite fixo. O que limita é a memória do aparelho: no computador, centenas de páginas vão bem. No celular, arquivos muito grandes podem deixar o processo lento.',
+  },
+  {
+    pergunta: 'Dá pra juntar PDF com senha?',
+    resposta: 'Não. Primeiro abra o PDF no leitor e salve uma cópia sem senha, depois junte aqui.',
+  },
+  {
+    pergunta: 'Os links e o texto selecionável continuam funcionando?',
+    resposta:
+      'O texto continua selecionável e pesquisável, porque as páginas são copiadas como estão, sem virar imagem. Links internos e o sumário (marcadores) do arquivo original podem se perder.',
+  },
+];
+---
+
+<Ferramenta
+  slug="juntar-pdf"
+  title="Juntar PDF online grátis, sem enviar arquivos | Canivetin"
+  description="Junte vários PDFs em um só, na ordem que quiser. Grátis, sem cadastro e sem upload: os arquivos não saem do seu aparelho."
+  h1="Juntar PDF"
+  lead="Escolha os PDFs, arrume a ordem e baixe tudo num arquivo só. Os arquivos não saem do seu aparelho."
+  nomeApp="Juntar PDF"
+  categoria="UtilitiesApplication"
+  faq={faq}
+>
+  <div slot="ferramenta" class="max-w-3xl">
+    <ArquivoEntrada id="entrada" accept="application/pdf,.pdf" multiple titulo="Escolha os PDFs" ajuda="Pode escolher vários de uma vez." />
+
+    <div id="area" class="mt-6" hidden>
+      <div class="flex items-baseline justify-between border-b-2 border-tinta pb-2">
+        <h2 class="font-sans text-sm font-semibold">Ordem dos arquivos</h2>
+        <p class="num text-sm text-cinza" id="resumo"></p>
+      </div>
+      <ol id="lista" class="divide-y divide-linha"></ol>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <button type="button" id="juntar" class="botao botao-principal h-11 px-5 text-base">Juntar e baixar</button>
+        <button type="button" id="limpar" class="botao h-11">Começar de novo</button>
+        <p id="status" class="text-sm text-grafite" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Como juntar PDFs</h2>
+  <p>
+    Clique em escolher ou arraste os arquivos pra área pontilhada. Eles entram na lista na ordem em que foram escolhidos. Use as setas pra mudar a ordem e o x pra tirar um arquivo. Quando estiver tudo certo, clique em juntar: o PDF novo é baixado na hora.
+  </p>
+  <p>
+    As páginas são copiadas sem conversão, então a qualidade e o texto selecionável ficam iguais aos dos arquivos originais.
+  </p>
+  <h2>Por que sem upload faz diferença</h2>
+  <p>
+    Contrato, extrato, exame e documento pessoal costumam ir parar em sites de PDF. Aqui o arquivo nunca deixa o seu computador ou celular: o processamento usa a biblioteca pdf-lib dentro da própria página.
+  </p>
+</Ferramenta>
+
+<script>
+  import { juntar, contarPaginas, ErroPdf } from '../lib/pdf';
+  import { baixar, ehPdf, formatarBytes, ligarEntrada } from '../lib/arquivos';
+  import { $, el, registrarUso } from '../lib/ui';
+  import { ICONE, botaoIcone } from '../lib/icones';
+
+  interface Item { id: number; nome: string; bytes: Uint8Array; paginas: number | null; erro?: string }
+  let itens: Item[] = [];
+  let seq = 0;
+
+  function mover(i: number, d: number) {
+    const j = i + d;
+    [itens[i], itens[j]] = [itens[j], itens[i]];
+    desenhar();
+  }
+
+  function desenhar() {
+    $('area').hidden = itens.length === 0;
+    const validos = itens.filter((i) => !i.erro);
+    const paginas = validos.reduce((t, i) => t + (i.paginas ?? 0), 0);
+    $('resumo').textContent = `${itens.length} ${itens.length === 1 ? 'arquivo' : 'arquivos'} · ${paginas} páginas`;
+    $<HTMLButtonElement>('juntar').disabled = validos.length < 2;
+    $('lista').replaceChildren(
+      ...itens.map((item, i) => {
+        const li = el('li', 'flex items-center gap-3 py-3');
+        li.append(el('span', 'num w-6 text-sm text-cinza', String(i + 1)));
+        const info = el('div', 'min-w-0 flex-1');
+        info.append(el('p', 'truncate font-medium', item.nome));
+        info.append(
+          el(
+            'p',
+            `text-sm ${item.erro ? 'text-vermelho' : 'text-cinza'}`,
+            item.erro ?? `${item.paginas === null ? '…' : `${item.paginas} ${item.paginas === 1 ? 'página' : 'páginas'}`} · ${formatarBytes(item.bytes.length)}`,
+          ),
+        );
+        li.append(info);
+        li.append(
+          botaoIcone('Mover pra cima', ICONE.cima, () => mover(i, -1), i === 0),
+          botaoIcone('Mover pra baixo', ICONE.baixo, () => mover(i, 1), i === itens.length - 1),
+          botaoIcone('Tirar da lista', ICONE.xis, () => {
+            itens = itens.filter((x) => x !== item);
+            desenhar();
+          }),
+        );
+        return li;
+      }),
+    );
+    if (validos.length === 1) $('status').textContent = 'Adicione pelo menos mais um PDF.';
+    else if ($('status').textContent === 'Adicione pelo menos mais um PDF.') $('status').textContent = '';
+  }
+
+  ligarEntrada(
+    'entrada',
+    async (arquivos) => {
+      const novos = await Promise.all(
+        arquivos.map(async (f) => ({ id: ++seq, nome: f.name, bytes: new Uint8Array(await f.arrayBuffer()), paginas: null }) as Item),
+      );
+      itens.push(...novos);
+      desenhar();
+      for (const item of novos) {
+        try {
+          item.paginas = await contarPaginas(item.bytes);
+        } catch (e) {
+          item.erro = e instanceof ErroPdf ? e.message : 'Arquivo com problema.';
+        }
+      }
+      desenhar();
+    },
+    ehPdf,
+  );
+
+  $('juntar').addEventListener('click', async () => {
+    const botao = $<HTMLButtonElement>('juntar');
+    botao.disabled = true;
+    $('status').textContent = 'Juntando…';
+    try {
+      const pdf = await juntar(itens.filter((i) => !i.erro).map((i) => i.bytes));
+      baixar('pdf-juntado.pdf', pdf, 'application/pdf');
+      registrarUso('usou-juntar-pdf');
+      $('status').textContent = `Pronto: ${formatarBytes(pdf.length)}.`;
+    } catch (e) {
+      $('status').textContent = e instanceof ErroPdf ? e.message : 'Algo deu errado ao juntar.';
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
+  $('limpar').addEventListener('click', () => {
+    itens = [];
+    $('status').textContent = '';
+    desenhar();
+  });
+</script>

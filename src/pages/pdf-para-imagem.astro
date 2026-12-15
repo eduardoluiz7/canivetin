@@ -1,0 +1,159 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+import Segmentos from '../components/Segmentos.astro';
+
+const faq = [
+  {
+    pergunta: 'Qual resolução escolher?',
+    resposta:
+      'Média (150 dpi) serve pra mandar por WhatsApp e ver na tela. Alta (300 dpi) é pra imprimir ou ler letra pequena, mas gera arquivos bem maiores.',
+  },
+  {
+    pergunta: 'JPG ou PNG?',
+    resposta:
+      'JPG fica mais leve e é o melhor pra páginas com foto. PNG é mais nítido em texto e desenhos com cores chapadas, mas pesa mais.',
+  },
+  {
+    pergunta: 'Recebo um arquivo por página?',
+    resposta: 'Sim. Com uma página, baixa direto a imagem. Com várias, as imagens vêm num .zip.',
+  },
+  {
+    pergunta: 'O PDF sai do meu aparelho?',
+    resposta: 'Não. As páginas são desenhadas pelo próprio navegador.',
+  },
+];
+---
+
+<Ferramenta
+  slug="pdf-para-imagem"
+  title="PDF para JPG ou PNG online grátis | Canivetin"
+  description="Transforme cada página de um PDF em imagem JPG ou PNG, na resolução que precisar. Grátis, sem cadastro e sem upload."
+  h1="PDF para imagem"
+  lead="Cada página do PDF vira uma imagem JPG ou PNG, boa pra mandar no WhatsApp ou pôr numa apresentação."
+  nomeApp="PDF para imagem"
+  categoria="UtilitiesApplication"
+  faq={faq}
+>
+  <div slot="ferramenta">
+    <div class="max-w-3xl" id="bloco-entrada">
+      <ArquivoEntrada id="entrada" accept="application/pdf,.pdf" titulo="Escolha um PDF" ajuda="Todas as páginas viram imagem." />
+    </div>
+    <p id="erro" class="mt-4 text-vermelho" role="alert" hidden></p>
+
+    <div id="area" hidden>
+      <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]">
+        <form id="opcoes" class="space-y-6 lg:sticky lg:top-6" novalidate>
+          <p class="text-sm text-grafite"><span class="font-medium text-tinta" id="nome"></span> · <span id="total" class="num"></span></p>
+          <Segmentos nome="formato" legenda="Formato" opcoes={[{ valor: 'jpg', rotulo: 'JPG' }, { valor: 'png', rotulo: 'PNG' }]} />
+          <Segmentos
+            nome="dpi"
+            legenda="Resolução"
+            opcoes={[{ valor: '96', rotulo: 'Tela' }, { valor: '150', rotulo: 'Média' }, { valor: '300', rotulo: 'Alta' }]}
+            marcado="150"
+            ajuda="Tela 96 dpi, média 150 dpi, alta 300 dpi."
+          />
+          <div>
+            <label for="intervalos" class="campo-label">Páginas</label>
+            <input id="intervalos" name="intervalos" class="campo num" placeholder="todas" />
+            <p class="campo-ajuda">Deixe vazio pra todas, ou escreva algo como 1-3, 5.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" id="converter" class="botao botao-principal h-11 px-5 text-base">Converter e baixar</button>
+            <button type="button" id="trocar" class="botao h-11">Outro arquivo</button>
+          </div>
+          <p id="status" class="text-sm text-grafite" role="status"></p>
+        </form>
+        <ol id="grade" class="miniaturas"></ol>
+      </div>
+    </div>
+  </div>
+
+  <h2>Como converter PDF em imagem</h2>
+  <p>
+    Escolha o PDF, o formato e a resolução. Se quiser só algumas páginas, escreva quais. Ao clicar em converter, cada página é desenhada como imagem e baixada. Com mais de uma página, tudo vem num .zip.
+  </p>
+  <p>
+    Útil pra postar um comprovante em rede social, colocar uma página de relatório numa apresentação ou mandar uma página de documento por mensagem sem a pessoa precisar abrir um PDF.
+  </p>
+</Ferramenta>
+
+<script>
+  import { carregar, lerIntervalos, ErroPdf } from '../lib/pdf';
+  import { abrirPdf, renderizarPagina } from '../lib/pdf-render';
+  import { baixarVarios, canvasParaBlob, ehPdf, ligarEntrada, semExtensao } from '../lib/arquivos';
+  import { $, el, registrarUso } from '../lib/ui';
+  import type { PDFDocumentProxy } from 'pdfjs-dist';
+
+  let doc: PDFDocumentProxy | null = null;
+  let nome = '';
+  let total = 0;
+
+  async function abrir(f: File) {
+    $('erro').hidden = true;
+    const b = new Uint8Array(await f.arrayBuffer());
+    try {
+      total = (await carregar(b)).getPageCount();
+    } catch (e) {
+      $('erro').textContent = e instanceof ErroPdf ? e.message : 'Não deu pra abrir esse arquivo.';
+      $('erro').hidden = false;
+      return;
+    }
+    nome = f.name;
+    $('nome').textContent = nome;
+    $('total').textContent = `${total} ${total === 1 ? 'página' : 'páginas'}`;
+    $('bloco-entrada').hidden = true;
+    $('area').hidden = false;
+    $('status').textContent = '';
+    doc = await abrirPdf(b);
+    const grade = $('grade');
+    grade.replaceChildren();
+    for (let i = 0; i < Math.min(total, 60); i++) {
+      const li = el('li', 'miniatura');
+      const m = el('div', 'moldura');
+      m.append(await renderizarPagina(doc, i, { largura: 160 }));
+      li.append(m, el('p', 'num mt-1.5 text-center text-sm text-cinza', String(i + 1)));
+      grade.append(li);
+    }
+  }
+
+  ligarEntrada('entrada', (fs) => abrir(fs[0]), ehPdf);
+  $('trocar').addEventListener('click', () => {
+    $('area').hidden = true;
+    $('bloco-entrada').hidden = false;
+  });
+
+  $('converter').addEventListener('click', async () => {
+    if (!doc) return;
+    const d = new FormData($<HTMLFormElement>('opcoes'));
+    const formato = d.get('formato') === 'png' ? 'png' : 'jpg';
+    const escala = Number(d.get('dpi')) / 72;
+    const texto = String(d.get('intervalos') ?? '').trim();
+    let paginas = Array.from({ length: total }, (_, i) => i);
+    if (texto) {
+      const r = lerIntervalos(texto, total);
+      if ('erro' in r) return void ($('status').textContent = r.erro);
+      paginas = [...new Set(r.flat())];
+    }
+    const botao = $<HTMLButtonElement>('converter');
+    botao.disabled = true;
+    const base = semExtensao(nome);
+    const arquivos = [];
+    try {
+      for (const [n, i] of paginas.entries()) {
+        $('status').textContent = `Convertendo página ${n + 1} de ${paginas.length}…`;
+        const c = await renderizarPagina(doc, i, { escala });
+        const blob = await canvasParaBlob(c, formato === 'png' ? 'image/png' : 'image/jpeg', 0.9);
+        arquivos.push({ nome: `${base}-p${i + 1}.${formato}`, dados: blob });
+        c.width = c.height = 0; // libera memória
+      }
+      await baixarVarios(`${base}-imagens.zip`, arquivos);
+      registrarUso('usou-pdf-para-imagem');
+      $('status').textContent = arquivos.length === 1 ? 'Pronto.' : `Pronto: ${arquivos.length} imagens no .zip.`;
+    } catch {
+      $('status').textContent = 'Faltou memória pra essa resolução. Tente a média ou menos páginas por vez.';
+    } finally {
+      botao.disabled = false;
+    }
+  });
+</script>

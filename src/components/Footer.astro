@@ -1,26 +1,28 @@
 ---
-import { ferramentas } from '../data/ferramentas';
+import { categorias, ferramentas } from '../data/ferramentas';
 const ano = new Date().getFullYear();
 ---
-<footer class="mt-24 border-t border-linha">
-  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-12 text-sm text-grafite sm:grid-cols-[1.4fr_1fr_1fr] sm:px-8">
+<footer class="mt-24 border-t border-linha bg-folha">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-12 text-sm text-grafite sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_0.8fr] sm:px-8">
     <div class="max-w-xs">
-      <p class="font-semibold text-tinta">canivetin</p>
-      <p class="mt-2">Ferramentas pequenas pra contas do dia a dia. Tudo roda no seu navegador: nada do que você digita sai daqui.</p>
+      <p class="font-serif text-lg font-semibold text-tinta">canivetin</p>
+      <p class="mt-2">Ferramentas pequenas pro dia a dia. Tudo roda no seu navegador: nada do que você digita ou envia sai do seu aparelho.</p>
     </div>
-    <div>
-      <p class="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-cinza">Ferramentas</p>
-      <ul class="space-y-2">
-        {ferramentas.filter((f) => f.pronta).map((f) => (
-          <li><a class="hover:text-tinta" href={`/${f.slug}`}>{f.nome}</a></li>
-        ))}
-      </ul>
-    </div>
+    {categorias.map((c) => (
+      <div>
+        <p class="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-cinza">{c.nome}</p>
+        <ul class="space-y-2">
+          {ferramentas.filter((f) => f.pronta && f.categoria === c.id).map((f) => (
+            <li><a class="hover:text-cobalto" href={`/${f.slug}`}>{f.nome}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
     <div>
       <p class="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-cinza">Site</p>
       <ul class="space-y-2">
-        <li><a class="hover:text-tinta" href="/sobre">Sobre</a></li>
-        <li><a class="hover:text-tinta" href="/privacidade">Privacidade</a></li>
+        <li><a class="hover:text-cobalto" href="/sobre">Sobre</a></li>
+        <li><a class="hover:text-cobalto" href="/privacidade">Privacidade</a></li>
       </ul>
     </div>
   </div>

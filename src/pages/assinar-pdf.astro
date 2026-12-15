@@ -1,0 +1,429 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+import Segmentos from '../components/Segmentos.astro';
+
+const faq = [
+  {
+    pergunta: 'Essa assinatura tem validade jurídica?',
+    resposta:
+      'É uma assinatura eletrônica simples: a imagem da sua assinatura colocada no documento. Ela serve pra muitos acordos do dia a dia, mas não é uma assinatura digital com certificado (ICP-Brasil) nem a assinatura do gov.br. Quando o documento exigir uma delas, use o serviço próprio.',
+  },
+  {
+    pergunta: 'Minha assinatura fica salva em algum lugar?',
+    resposta:
+      'Não. Ela existe só enquanto a página está aberta e nunca é enviada. Ao fechar a aba, some. O PDF também não sai do seu aparelho.',
+  },
+  {
+    pergunta: 'Posso assinar mais de uma página?',
+    resposta: 'Pode. Vá até cada página e clique em colocar assinatura. Dá pra pôr mais de uma na mesma página, como uma rubrica no canto.',
+  },
+  {
+    pergunta: 'Dá pra usar uma foto da minha assinatura no papel?',
+    resposta:
+      'Dá. Assine numa folha branca, tire uma foto bem iluminada e escolha a opção de imagem. A ferramenta deixa o fundo branco transparente.',
+  },
+];
+---
+
+<Ferramenta
+  slug="assinar-pdf"
+  title="Assinar PDF online grátis, sem cadastro | Canivetin"
+  description="Desenhe sua assinatura ou use uma foto dela e coloque em qualquer página do PDF. Grátis, sem cadastro e sem enviar o documento."
+  h1="Assinar PDF"
+  lead="Desenhe sua assinatura com o mouse ou o dedo e arraste pro lugar certo do documento. O PDF não sai do seu aparelho."
+  nomeApp="Assinar PDF"
+  categoria="UtilitiesApplication"
+  faq={faq}
+>
+  <div slot="ferramenta">
+    <div class="max-w-3xl" id="bloco-entrada">
+      <ArquivoEntrada id="entrada" accept="application/pdf,.pdf" titulo="Escolha o PDF" ajuda="Depois você cria a assinatura." />
+    </div>
+    <p id="erro" class="mt-4 text-vermelho" role="alert" hidden></p>
+
+    <div id="area" hidden>
+      <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]">
+        <div class="space-y-6 lg:sticky lg:top-6">
+          <section aria-labelledby="t-assinatura">
+            <div class="flex items-baseline justify-between">
+              <h2 id="t-assinatura" class="font-sans text-sm font-semibold">1. Sua assinatura</h2>
+              <div class="flex gap-3 text-sm">
+                <button type="button" id="limpar-pad" class="text-cobalto hover:underline">Limpar</button>
+                <label class="cursor-pointer text-cobalto hover:underline">
+                  Usar imagem<input type="file" id="imagem-assinatura" accept="image/*" class="sr-only" />
+                </label>
+              </div>
+            </div>
+            <div class="relative mt-2 overflow-hidden rounded-lg border border-linha-forte bg-folha">
+              <canvas id="pad" class="block h-40 w-full touch-none cursor-crosshair"></canvas>
+              <div class="pointer-events-none absolute inset-x-6 bottom-9 border-b border-dashed border-linha-forte"></div>
+              <p id="pad-dica" class="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-cinza">Assine aqui com o mouse ou o dedo</p>
+            </div>
+            <form id="cor" class="mt-3">
+              <Segmentos nome="tinta" legenda="Cor da tinta" opcoes={[{ valor: '#10162b', rotulo: 'Preta' }, { valor: '#1b3fae', rotulo: 'Azul' }]} />
+            </form>
+          </section>
+
+          <section aria-labelledby="t-colocar">
+            <h2 id="t-colocar" class="font-sans text-sm font-semibold">2. Coloque no documento</h2>
+            <p class="mt-1 text-sm text-grafite">Vá até a página, clique em colocar e arraste. Puxe o canto pra mudar o tamanho.</p>
+            <button type="button" id="colocar" class="botao mt-3 w-full">Colocar assinatura nesta página</button>
+          </section>
+
+          <section aria-labelledby="t-baixar">
+            <h2 id="t-baixar" class="font-sans text-sm font-semibold">3. Baixe</h2>
+            <div class="mt-3 flex flex-wrap gap-3">
+              <button type="button" id="salvar" class="botao botao-principal h-11 px-5 text-base" disabled>Baixar PDF assinado</button>
+              <button type="button" id="trocar" class="botao h-11">Outro arquivo</button>
+            </div>
+            <p id="status" class="mt-2 text-sm text-grafite" role="status"></p>
+          </section>
+        </div>
+
+        <div>
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <button type="button" id="anterior" class="botao">← Anterior</button>
+            <p class="num text-sm text-grafite" id="indicador"></p>
+            <button type="button" id="proxima" class="botao">Próxima →</button>
+          </div>
+          <div id="palco" class="relative mx-auto w-full max-w-[38rem] bg-folha shadow-[0_1px_3px_rgb(14_21_48/0.15),0_12px_32px_-12px_rgb(14_21_48/0.2)]">
+            <div id="pagina"></div>
+            <div id="camada" class="absolute inset-0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Como assinar um PDF</h2>
+  <p>
+    Escolha o PDF e assine no quadro com o mouse, o trackpad ou o dedo. Vá até a página certa, clique em colocar assinatura e arraste até a linha. Puxe o canto azul pra aumentar ou diminuir. Repita nas outras páginas se precisar e baixe o arquivo assinado.
+  </p>
+  <h2>Assinatura simples, digital e gov.br</h2>
+  <p>
+    A assinatura feita aqui é uma <strong>assinatura eletrônica simples</strong>: a imagem da sua assinatura aplicada ao documento. Ela vale pra contratos de prestação de serviço, recibos, declarações e autorizações entre pessoas e empresas que aceitem esse formato.
+  </p>
+  <p>
+    Documentos que exigem <strong>assinatura avançada</strong> (como a do gov.br) ou <strong>qualificada</strong> (com certificado digital ICP-Brasil) precisam ser assinados nesses serviços, porque eles registram quem assinou e quando.
+  </p>
+</Ferramenta>
+
+<style is:global>
+  /* Global porque as caixas são criadas pelo script, fora do escopo do componente. */
+  .caixa {
+    position: absolute;
+    border: 1.5px dashed var(--color-cobalto);
+    border-radius: 4px;
+    cursor: move;
+    touch-action: none;
+    background: rgb(35 66 214 / 0.04);
+  }
+  .caixa img {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+  }
+  .caixa .alca {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-cobalto);
+    border: 2px solid #fff;
+    cursor: nwse-resize;
+  }
+  .caixa .fechar {
+    position: absolute;
+    top: -11px;
+    right: -11px;
+    display: flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-tinta);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+  }
+</style>
+
+<script>
+  import { assinar, carregar, ErroPdf, type Assinatura } from '../lib/pdf';
+  import { abrirPdf, renderizarPagina } from '../lib/pdf-render';
+  import { baixar, canvasParaBlob, carregarImagem, ehPdf, ligarEntrada, semExtensao } from '../lib/arquivos';
+  import { $, el, registrarUso } from '../lib/ui';
+  import type { PDFDocumentProxy } from 'pdfjs-dist';
+
+  // ---------- Quadro de assinatura ----------
+  const pad = $<HTMLCanvasElement>('pad');
+  const ctx = pad.getContext('2d')!;
+  let desenhou = false;
+  let imagemAssinatura: { png: Uint8Array; url: string; proporcao: number } | null = null;
+
+  function ajustarPad() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const { width, height } = pad.getBoundingClientRect();
+    if (!width) return;
+    pad.width = Math.round(width * dpr);
+    pad.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    desenhou = false;
+    $('pad-dica').hidden = false;
+  }
+  const corTinta = () => (new FormData($<HTMLFormElement>('cor')).get('tinta') as string) || '#10162b';
+
+  let anterior: { x: number; y: number } | null = null;
+  let meio: { x: number; y: number } | null = null;
+  const ponto = (e: PointerEvent) => {
+    const r = pad.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  pad.addEventListener('pointerdown', (e) => {
+    pad.setPointerCapture(e.pointerId);
+    anterior = meio = ponto(e);
+    $('pad-dica').hidden = true;
+  });
+  pad.addEventListener('pointermove', (e) => {
+    if (!anterior) return;
+    const p = ponto(e);
+    const novoMeio = { x: (anterior.x + p.x) / 2, y: (anterior.y + p.y) / 2 };
+    ctx.strokeStyle = corTinta();
+    ctx.lineWidth = e.pointerType === 'pen' ? 1.5 + (e.pressure || 0.5) * 2 : 2.6;
+    ctx.beginPath();
+    ctx.moveTo(meio!.x, meio!.y);
+    ctx.quadraticCurveTo(anterior.x, anterior.y, novoMeio.x, novoMeio.y);
+    ctx.stroke();
+    anterior = p;
+    meio = novoMeio;
+    desenhou = true;
+  });
+  const soltar = () => {
+    if (anterior && desenhou) gerarDoPad();
+    anterior = meio = null;
+  };
+  pad.addEventListener('pointerup', soltar);
+  pad.addEventListener('pointercancel', soltar);
+  $('limpar-pad').addEventListener('click', () => {
+    ctx.clearRect(0, 0, pad.width, pad.height);
+    desenhou = false;
+    imagemAssinatura = null;
+    $('pad-dica').hidden = false;
+  });
+
+  /** Recorta o que foi desenhado e vira PNG transparente. */
+  async function gerarDoPad() {
+    const { width: w, height: h } = pad;
+    const dados = ctx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        if (dados[(y * w + x) * 4 + 3] > 10) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+    if (x1 <= x0 || y1 <= y0) return;
+    const m = 6;
+    x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m);
+    x1 = Math.min(w, x1 + m); y1 = Math.min(h, y1 + m);
+    const c = document.createElement('canvas');
+    c.width = x1 - x0;
+    c.height = y1 - y0;
+    c.getContext('2d')!.drawImage(pad, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    await definirAssinatura(c);
+  }
+
+  async function definirAssinatura(c: HTMLCanvasElement) {
+    const blob = await canvasParaBlob(c, 'image/png');
+    if (imagemAssinatura) URL.revokeObjectURL(imagemAssinatura.url);
+    imagemAssinatura = { png: new Uint8Array(await blob.arrayBuffer()), url: URL.createObjectURL(blob), proporcao: c.height / c.width };
+  }
+
+  // Foto da assinatura no papel: deixa o fundo claro transparente.
+  $<HTMLInputElement>('imagem-assinatura').addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = '';
+    if (!f) return;
+    const img = await carregarImagem(f).catch(() => null);
+    if (!img) return;
+    const escala = Math.min(1, 1200 / img.naturalWidth);
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * escala);
+    c.height = Math.round(img.naturalHeight * escala);
+    const cx = c.getContext('2d')!;
+    cx.drawImage(img, 0, 0, c.width, c.height);
+    const d = cx.getImageData(0, 0, c.width, c.height);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const luz = 0.299 * d.data[i] + 0.587 * d.data[i + 1] + 0.114 * d.data[i + 2];
+      // Claro vira transparente, com transição suave pra borda do traço não serrilhar.
+      d.data[i + 3] = luz > 200 ? 0 : luz > 140 ? Math.round(((200 - luz) / 60) * 255) : 255;
+    }
+    cx.putImageData(d, 0, 0);
+    ctx.clearRect(0, 0, pad.width, pad.height);
+    const r = pad.getBoundingClientRect();
+    const k = Math.min((r.width - 24) / c.width, (r.height - 24) / c.height);
+    ctx.drawImage(c, (r.width - c.width * k) / 2, (r.height - c.height * k) / 2, c.width * k, c.height * k);
+    $('pad-dica').hidden = true;
+    desenhou = true;
+    await definirAssinatura(c);
+  });
+
+  // ---------- Documento ----------
+  let bytes: Uint8Array | null = null;
+  let nome = '';
+  let doc: PDFDocumentProxy | null = null;
+  let atual = 0;
+  let proporcaoPagina = 1.414; // altura / largura da página exibida
+  interface Caixa { pagina: number; x: number; y: number; largura: number; altura: number; png: Uint8Array; url: string }
+  let caixas: Caixa[] = [];
+
+  async function mostrarPagina() {
+    if (!doc) return;
+    $('indicador').textContent = `Página ${atual + 1} de ${doc.numPages}`;
+    $<HTMLButtonElement>('anterior').disabled = atual === 0;
+    $<HTMLButtonElement>('proxima').disabled = atual === doc.numPages - 1;
+    const largura = $('palco').getBoundingClientRect().width;
+    const c = await renderizarPagina(doc, atual, { largura });
+    c.style.width = '100%';
+    c.classList.add('block');
+    proporcaoPagina = c.height / c.width;
+    $('pagina').replaceChildren(c);
+    desenharCaixas();
+  }
+
+  function desenharCaixas() {
+    const camada = $('camada');
+    camada.replaceChildren(
+      ...caixas
+        .filter((cx) => cx.pagina === atual)
+        .map((cx) => {
+          const div = el('div', 'caixa');
+          Object.assign(div.style, { left: `${cx.x * 100}%`, top: `${cx.y * 100}%`, width: `${cx.largura * 100}%`, height: `${cx.altura * 100}%` });
+          const img = el('img');
+          img.src = cx.url;
+          img.alt = 'Assinatura';
+          const alca = el('span', 'alca');
+          const fechar = el('button', 'fechar', '×');
+          fechar.type = 'button';
+          fechar.setAttribute('aria-label', 'Remover assinatura');
+          fechar.addEventListener('click', () => {
+            caixas = caixas.filter((x) => x !== cx);
+            atualizarSalvar();
+            desenharCaixas();
+          });
+          div.append(img, alca, fechar);
+          ligarArraste(div, cx, alca);
+          return div;
+        }),
+    );
+  }
+
+  function ligarArraste(div: HTMLElement, cx: Caixa, alca: HTMLElement) {
+    let inicio: { px: number; py: number; x: number; y: number; l: number; a: number; redimensionar: boolean } | null = null;
+    div.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('.fechar')) return;
+      e.preventDefault();
+      div.setPointerCapture(e.pointerId);
+      inicio = { px: e.clientX, py: e.clientY, x: cx.x, y: cx.y, l: cx.largura, a: cx.altura, redimensionar: e.target === alca };
+    });
+    div.addEventListener('pointermove', (e) => {
+      if (!inicio) return;
+      const r = $('camada').getBoundingClientRect();
+      const dx = (e.clientX - inicio.px) / r.width;
+      const dy = (e.clientY - inicio.py) / r.height;
+      if (inicio.redimensionar) {
+        const prop = inicio.a / inicio.l;
+        cx.largura = Math.min(Math.max(0.05, inicio.l + dx), 1 - cx.x);
+        cx.altura = cx.largura * prop;
+      } else {
+        cx.x = Math.min(Math.max(0, inicio.x + dx), 1 - cx.largura);
+        cx.y = Math.min(Math.max(0, inicio.y + dy), 1 - cx.altura);
+      }
+      Object.assign(div.style, { left: `${cx.x * 100}%`, top: `${cx.y * 100}%`, width: `${cx.largura * 100}%`, height: `${cx.altura * 100}%` });
+    });
+    const fim = () => (inicio = null);
+    div.addEventListener('pointerup', fim);
+    div.addEventListener('pointercancel', fim);
+  }
+
+  function atualizarSalvar() {
+    $<HTMLButtonElement>('salvar').disabled = caixas.length === 0;
+  }
+
+  $('colocar').addEventListener('click', () => {
+    if (!imagemAssinatura) {
+      $('status').textContent = 'Primeiro assine no quadro.';
+      return;
+    }
+    $('status').textContent = '';
+    const largura = 0.3;
+    const altura = Math.min(0.3, (largura * imagemAssinatura.proporcao) / proporcaoPagina);
+    caixas.push({ pagina: atual, x: 0.55, y: 0.78, largura, altura, png: imagemAssinatura.png, url: imagemAssinatura.url });
+    atualizarSalvar();
+    desenharCaixas();
+    $('camada').lastElementChild?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  $('anterior').addEventListener('click', () => { atual--; mostrarPagina(); });
+  $('proxima').addEventListener('click', () => { atual++; mostrarPagina(); });
+
+  async function abrir(f: File) {
+    $('erro').hidden = true;
+    const b = new Uint8Array(await f.arrayBuffer());
+    try {
+      await carregar(b);
+    } catch (e) {
+      $('erro').textContent = e instanceof ErroPdf ? e.message : 'Não deu pra abrir esse arquivo.';
+      $('erro').hidden = false;
+      return;
+    }
+    bytes = b;
+    nome = f.name;
+    caixas = [];
+    atual = 0;
+    atualizarSalvar();
+    $('bloco-entrada').hidden = true;
+    $('area').hidden = false;
+    ajustarPad();
+    doc = await abrirPdf(b);
+    await mostrarPagina();
+  }
+
+  ligarEntrada('entrada', (fs) => abrir(fs[0]), ehPdf);
+  $('trocar').addEventListener('click', () => {
+    $('area').hidden = true;
+    $('bloco-entrada').hidden = false;
+  });
+
+  let tamanhoAnterior = 0;
+  new ResizeObserver(() => {
+    const w = $('palco').getBoundingClientRect().width;
+    if (doc && Math.abs(w - tamanhoAnterior) > 40) {
+      tamanhoAnterior = w;
+      mostrarPagina();
+    }
+  }).observe($('palco'));
+
+  $('salvar').addEventListener('click', async () => {
+    if (!bytes) return;
+    const lista: Assinatura[] = caixas.map(({ pagina, x, y, largura, altura, png }) => ({ pagina, x, y, largura, altura, png }));
+    try {
+      const saida = await assinar(bytes, lista);
+      baixar(`${semExtensao(nome)}-assinado.pdf`, saida, 'application/pdf');
+      registrarUso('usou-assinar-pdf');
+      $('status').textContent = 'Pronto. Confira o arquivo antes de enviar.';
+    } catch {
+      $('status').textContent = 'Algo deu errado ao assinar.';
+    }
+  });
+</script>

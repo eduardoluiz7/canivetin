@@ -65,14 +65,14 @@ const faq = [
         />
         <div class="space-y-4">
           <label class="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" name="f-vender" class="mt-1 size-4 accent-tinta" />
+            <input type="checkbox" name="f-vender" class="mt-1 size-4 accent-cobalto" />
             <span>
               <span class="block text-sm font-medium">Vender 10 dias</span>
               <span class="campo-ajuda !mt-0.5 block">O abono pecuniário. Só dá com até 20 dias de descanso.</span>
             </span>
           </label>
           <label class="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" name="f-adiantar" class="mt-1 size-4 accent-tinta" />
+            <input type="checkbox" name="f-adiantar" class="mt-1 size-4 accent-cobalto" />
             <span>
               <span class="block text-sm font-medium">Adiantar a 1ª parcela do 13º</span>
               <span class="campo-ajuda !mt-0.5 block">Metade do salário, junto com as férias.</span>
@@ -95,7 +95,7 @@ const faq = [
 
       <Painel titulo="Suas férias" nota={`Tabelas de ${ANO_TABELAS}`} id="titulo-ferias">
         <p class="text-sm text-grafite">Recebe antes de sair</p>
-        <p class="num mt-1 text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="f-liquido" aria-live="polite">R$ —</p>
+        <p class="num destaque mt-1 w-fit text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="f-liquido" aria-live="polite">R$ —</p>
         <p id="f-vazio" class="mt-6 border-t border-dashed border-linha-forte pt-5 text-sm text-grafite">Digite o salário pra ver o valor das férias.</p>
         <table class="mt-6 w-full text-sm" id="f-tabela" hidden>
           <caption class="sr-only">Valores das férias</caption>
@@ -136,7 +136,7 @@ const faq = [
           </div>
           <div>
             <p class="text-sm text-grafite">2ª parcela</p>
-            <p class="num mt-1 text-[1.75rem] font-medium leading-none tracking-[-0.03em] sm:text-[2.25rem]" id="d-p2" aria-live="polite">R$ —</p>
+            <p class="num destaque mt-1 w-fit text-[1.75rem] font-medium leading-none tracking-[-0.03em] sm:text-[2.25rem]" id="d-p2" aria-live="polite">R$ —</p>
             <p class="mt-1.5 text-xs text-cinza">até 20 de dezembro</p>
           </div>
         </div>

@@ -1,0 +1,246 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+import Segmentos from '../components/Segmentos.astro';
+
+const faq = [
+  {
+    pergunta: 'Qual o tamanho exato da foto 3x4?',
+    resposta:
+      '3 centímetros de largura por 4 de altura. Em 300 dpi, a resolução de impressão de foto, isso dá 354 por 472 pixels. É o que a ferramenta gera.',
+  },
+  {
+    pergunta: 'Como imprimir a folha?',
+    resposta:
+      'Leve o arquivo da folha 10x15 a uma loja de revelação ou imprima em papel fotográfico 10x15 na impressora de casa, sempre em tamanho real (100%, sem "ajustar à página"). Depois recorte nas linhas cinzas. A folha tem 9 fotos.',
+  },
+  {
+    pergunta: 'Serve pra RG, CNH e passaporte?',
+    resposta:
+      'O formato 3x4 é pedido em carteirinhas, matrículas, crachás e vários documentos. O RG e a CNH costumam ter a foto tirada no próprio posto, e o passaporte brasileiro usa 5x7. Confira sempre a regra do órgão.',
+  },
+  {
+    pergunta: 'Que foto funciona melhor?',
+    resposta:
+      'De frente, com fundo claro e liso, boa luz no rosto e sem óculos escuros nem boné. Deixe espaço acima da cabeça: o rosto deve ocupar mais ou menos dois terços da altura.',
+  },
+];
+---
+
+<Ferramenta
+  slug="foto-3x4"
+  title="Foto 3x4 online grátis: recorte e folha pra imprimir | Canivetin"
+  description="Recorte sua foto no tamanho 3x4 certinho e baixe a foto ou uma folha 10x15 com 9 fotos pra imprimir. Grátis e sem enviar a foto."
+  h1="Foto 3x4"
+  lead="Recorte a foto no tamanho certo e baixe uma folha 10x15 com 9 cópias, pronta pra imprimir em qualquer loja de revelação."
+  nomeApp="Foto 3x4 para documentos"
+  categoria="PhotographyApplication"
+  faq={faq}
+>
+  <div slot="ferramenta">
+    <div class="max-w-3xl" id="bloco-entrada">
+      <ArquivoEntrada id="entrada" accept="image/*" titulo="Escolha a foto" ajuda="De frente, com fundo claro." />
+    </div>
+    <p id="erro" class="mt-4 text-vermelho" role="alert" hidden></p>
+
+    <div id="area" class="grid items-start gap-10 lg:grid-cols-[auto_1fr]" hidden>
+      <div>
+        <div id="moldura" class="relative mx-auto aspect-[3/4] w-[min(100%,20rem)] cursor-grab touch-none overflow-hidden rounded-md bg-linha shadow-[0_1px_3px_rgb(14_21_48/0.2)]">
+          <img id="foto" alt="Sua foto" class="pointer-events-none absolute left-0 top-0 max-w-none origin-top-left select-none" />
+          <svg class="pointer-events-none absolute inset-0 size-full" viewBox="0 0 30 40" aria-hidden="true">
+            <ellipse cx="15" cy="17" rx="8.2" ry="10.8" fill="none" stroke="#fff" stroke-width="0.25" stroke-dasharray="0.8 0.8" opacity="0.9" />
+            <line x1="0" y1="5" x2="30" y2="5" stroke="#fff" stroke-width="0.15" stroke-dasharray="0.6 0.6" opacity="0.7" />
+          </svg>
+        </div>
+        <p class="mt-3 text-center text-sm text-cinza">Arraste a foto pra encaixar o rosto no oval.</p>
+      </div>
+
+      <form id="opcoes" class="max-w-sm space-y-6" novalidate>
+        <div>
+          <label for="zoom" class="campo-label">Zoom</label>
+          <input id="zoom" name="zoom" type="range" min="1" max="4" step="0.01" value="1" class="w-full accent-cobalto" />
+        </div>
+        <div>
+          <label for="luz" class="campo-label">Brilho</label>
+          <input id="luz" name="luz" type="range" min="0.7" max="1.4" step="0.01" value="1" class="w-full accent-cobalto" />
+        </div>
+        <Segmentos nome="saida" legenda="O que baixar" opcoes={[{ valor: 'folha', rotulo: 'Folha 10x15 (9 fotos)' }, { valor: 'unica', rotulo: 'Só a foto' }]} />
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="baixar" class="botao botao-principal h-11 px-5 text-base">Baixar JPG</button>
+          <button type="button" id="trocar" class="botao h-11">Outra foto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <h2>Como fazer a foto 3x4 em casa</h2>
+  <ul>
+    <li>Fique de frente pra uma parede clara, com a luz vindo da frente (perto de uma janela funciona bem).</li>
+    <li>Peça pra alguém tirar a foto na altura dos seus olhos, a um ou dois metros, sem zoom digital.</li>
+    <li>Escolha a foto aqui, ajuste o zoom e arraste até o rosto preencher o oval.</li>
+    <li>Baixe a folha 10x15 e imprima numa loja de revelação. Sai bem mais barato que tirar no estúdio.</li>
+  </ul>
+  <p>A foto é processada no seu aparelho. Ela não é enviada nem guardada em lugar nenhum.</p>
+</Ferramenta>
+
+<script>
+  import { baixar, canvasParaBlob, carregarImagem, ehImagem, ligarEntrada } from '../lib/arquivos';
+  import { $, registrarUso } from '../lib/ui';
+
+  const PX_CM = 300 / 2.54; // 300 dpi
+  const FOTO_W = Math.round(3 * PX_CM); // 354
+  const FOTO_H = Math.round(4 * PX_CM); // 472
+
+  let img: HTMLImageElement | null = null;
+  // Estado do enquadramento: escala relativa ao "cobrir a moldura" e deslocamento em fração da moldura.
+  let zoom = 1;
+  let ox = 0;
+  let oy = 0;
+
+  const moldura = $('moldura');
+  const foto = $<HTMLImageElement>('foto');
+
+  function escalaBase(mw: number, mh: number) {
+    return Math.max(mw / img!.naturalWidth, mh / img!.naturalHeight);
+  }
+
+  /** Mantém a foto cobrindo a moldura inteira, sem sobrar fundo. */
+  function limitar() {
+    const r = moldura.getBoundingClientRect();
+    const s = escalaBase(r.width, r.height) * zoom;
+    const w = (img!.naturalWidth * s) / r.width;
+    const h = (img!.naturalHeight * s) / r.height;
+    ox = Math.min(0, Math.max(1 - w, ox));
+    oy = Math.min(0, Math.max(1 - h, oy));
+  }
+
+  function aplicar() {
+    if (!img) return;
+    limitar();
+    const r = moldura.getBoundingClientRect();
+    const s = escalaBase(r.width, r.height) * zoom;
+    foto.style.transform = `translate(${ox * r.width}px, ${oy * r.height}px) scale(${s})`;
+    foto.style.filter = `brightness(${luz()})`;
+  }
+  const luz = () => Number($<HTMLInputElement>('luz').value);
+
+  function centralizar() {
+    const r = moldura.getBoundingClientRect();
+    const s = escalaBase(r.width, r.height) * zoom;
+    ox = (1 - (img!.naturalWidth * s) / r.width) / 2;
+    oy = (1 - (img!.naturalHeight * s) / r.height) / 2;
+  }
+
+  let toque: { x: number; y: number; ox: number; oy: number } | null = null;
+  moldura.addEventListener('pointerdown', (e) => {
+    moldura.setPointerCapture(e.pointerId);
+    toque = { x: e.clientX, y: e.clientY, ox, oy };
+    moldura.style.cursor = 'grabbing';
+  });
+  moldura.addEventListener('pointermove', (e) => {
+    if (!toque) return;
+    const r = moldura.getBoundingClientRect();
+    ox = toque.ox + (e.clientX - toque.x) / r.width;
+    oy = toque.oy + (e.clientY - toque.y) / r.height;
+    aplicar();
+  });
+  const soltar = () => {
+    toque = null;
+    moldura.style.cursor = '';
+  };
+  moldura.addEventListener('pointerup', soltar);
+  moldura.addEventListener('pointercancel', soltar);
+
+  $('zoom').addEventListener('input', (e) => {
+    // Zoom em torno do centro da moldura.
+    const novo = Number((e.target as HTMLInputElement).value);
+    const cx = 0.5 - ox;
+    const cy = 0.5 - oy;
+    ox = 0.5 - (cx * novo) / zoom;
+    oy = 0.5 - (cy * novo) / zoom;
+    zoom = novo;
+    aplicar();
+  });
+  $('luz').addEventListener('input', aplicar);
+
+  ligarEntrada(
+    'entrada',
+    async (fs) => {
+      $('erro').hidden = true;
+      try {
+        img = await carregarImagem(fs[0]);
+      } catch {
+        $('erro').textContent = /\.(heic|heif)$/i.test(fs[0].name)
+          ? 'Fotos HEIC precisam ser convertidas antes. Use a ferramenta HEIC para JPG.'
+          : 'Não deu pra abrir essa imagem.';
+        $('erro').hidden = false;
+        return;
+      }
+      foto.src = img.src;
+      $('bloco-entrada').hidden = true;
+      $('area').hidden = false;
+      zoom = 1;
+      $<HTMLInputElement>('zoom').value = '1';
+      $<HTMLInputElement>('luz').value = '1';
+      requestAnimationFrame(() => {
+        centralizar();
+        aplicar();
+      });
+    },
+    ehImagem,
+  );
+
+  /** Desenha o recorte atual num canvas de 3x4 cm a 300 dpi. */
+  function recorte(): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.width = FOTO_W;
+    c.height = FOTO_H;
+    const ctx = c.getContext('2d')!;
+    ctx.filter = `brightness(${luz()})`;
+    const s = escalaBase(FOTO_W, FOTO_H) * zoom;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img!, ox * FOTO_W, oy * FOTO_H, img!.naturalWidth * s, img!.naturalHeight * s);
+    return c;
+  }
+
+  /** Folha 10x15 cm em pé, 3 colunas por 3 linhas, com linhas de corte. */
+  function folha(f: HTMLCanvasElement): HTMLCanvasElement {
+    const W = Math.round(10 * PX_CM);
+    const H = Math.round(15 * PX_CM);
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    const gap = Math.round(0.25 * PX_CM);
+    const totalW = 3 * FOTO_W + 2 * gap;
+    const totalH = 3 * FOTO_H + 2 * gap;
+    const x0 = Math.round((W - totalW) / 2);
+    const y0 = Math.round((H - totalH) / 2);
+    ctx.strokeStyle = '#c8cddc';
+    ctx.lineWidth = 2;
+    for (let lin = 0; lin < 3; lin++)
+      for (let col = 0; col < 3; col++) {
+        const x = x0 + col * (FOTO_W + gap);
+        const y = y0 + lin * (FOTO_H + gap);
+        ctx.drawImage(f, x, y);
+        ctx.strokeRect(x - 1, y - 1, FOTO_W + 2, FOTO_H + 2);
+      }
+    return c;
+  }
+
+  $('baixar').addEventListener('click', async () => {
+    if (!img) return;
+    const unica = new FormData($<HTMLFormElement>('opcoes')).get('saida') === 'unica';
+    const f = recorte();
+    const blob = await canvasParaBlob(unica ? f : folha(f), 'image/jpeg', 0.95);
+    baixar(unica ? 'foto-3x4.jpg' : 'foto-3x4-folha-10x15.jpg', blob);
+    registrarUso(unica ? 'foto-3x4-unica' : 'foto-3x4-folha');
+  });
+  $('trocar').addEventListener('click', () => {
+    $('area').hidden = true;
+    $('bloco-entrada').hidden = false;
+  });
+  new ResizeObserver(aplicar).observe(moldura);
+</script>

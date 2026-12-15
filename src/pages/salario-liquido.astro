@@ -50,7 +50,7 @@ const faq = [
         <input id="dependentes" name="dependentes" type="number" min="0" max="20" step="1" value="0" class="campo num max-w-28" inputmode="numeric" />
       </div>
       <label class="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" name="vt" class="mt-1 size-4 accent-tinta" />
+        <input type="checkbox" name="vt" class="mt-1 size-4 accent-cobalto" />
         <span>
           <span class="block text-sm font-medium">Recebo vale-transporte</span>
           <span class="campo-ajuda !mt-0.5 block">Desconta até 6% do salário.</span>
@@ -61,7 +61,7 @@ const faq = [
 
     <Painel titulo="Seu salário" nota={`Tabelas de ${ANO_TABELAS}`}>
       <p class="text-sm text-grafite">Cai na conta</p>
-      <p class="num mt-1 text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="liquido" aria-live="polite">R$ —</p>
+      <p class="num destaque mt-1 w-fit text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="liquido" aria-live="polite">R$ —</p>
       <p id="vazio" class="mt-6 border-t border-dashed border-linha-forte pt-5 text-sm text-grafite">Digite o salário bruto pra ver os descontos.</p>
       <div id="detalhes" hidden>
         <table class="mt-6 w-full text-sm">

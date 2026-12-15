@@ -1,0 +1,131 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+
+const faq = [
+  {
+    pergunta: 'O que é HEIC?',
+    resposta:
+      'É o formato que o iPhone usa por padrão pras fotos. Ele ocupa menos espaço que o JPG, mas muitos sites, sistemas de órgãos públicos e computadores com Windows não conseguem abrir.',
+  },
+  {
+    pergunta: 'Como fazer o iPhone já salvar em JPG?',
+    resposta:
+      'Em Ajustes, Câmera, Formatos, escolha "Mais Compatível". As fotos novas passam a sair em JPG. As antigas continuam em HEIC e podem ser convertidas aqui.',
+  },
+  {
+    pergunta: 'Minhas fotos são enviadas pra converter?',
+    resposta:
+      'Não. A conversão roda no seu navegador, com uma biblioteca que é baixada na primeira vez que você usa a ferramenta. As fotos não saem do aparelho.',
+  },
+  {
+    pergunta: 'A foto perde qualidade?',
+    resposta: 'Muito pouco. O JPG sai com qualidade 92 de 100, que é visualmente igual à original e fica bem mais compatível.',
+  },
+];
+---
+
+<Ferramenta
+  slug="heic-para-jpg"
+  title="Converter HEIC para JPG grátis, sem upload | Canivetin"
+  description="Converta fotos HEIC do iPhone para JPG direto no navegador, várias de uma vez. Grátis, sem cadastro e sem enviar suas fotos."
+  h1="HEIC para JPG"
+  lead="Converta fotos do iPhone pra JPG e abra em qualquer lugar: Windows, sites de órgãos públicos, formulários de inscrição."
+  nomeApp="Conversor HEIC para JPG"
+  categoria="PhotographyApplication"
+  faq={faq}
+>
+  <div slot="ferramenta" class="max-w-3xl">
+    <ArquivoEntrada id="entrada" accept=".heic,.heif,image/heic,image/heif" multiple titulo="Escolha as fotos HEIC" ajuda="Pode escolher várias de uma vez." />
+    <div id="area" class="mt-6" hidden>
+      <div class="flex items-baseline justify-between border-b-2 border-tinta pb-2">
+        <h2 class="font-sans text-sm font-semibold">Fotos</h2>
+        <p class="num text-sm text-cinza" id="resumo"></p>
+      </div>
+      <ul id="lista" class="divide-y divide-linha"></ul>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="button" id="baixar-todas" class="botao botao-principal h-11 px-5 text-base" disabled>Baixar todas</button>
+        <button type="button" id="limpar" class="botao h-11">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <h2>Por que converter HEIC para JPG</h2>
+  <p>
+    O HEIC economiza espaço no celular, mas ainda dá problema fora do mundo Apple. Sites de inscrição, portais de prefeitura e muitos formulários só aceitam JPG ou PNG. Convertendo aqui, você resolve sem instalar nada e sem mandar suas fotos pra um site desconhecido.
+  </p>
+  <p>Depois de converter, dá pra usar as fotos nas outras ferramentas, como <a href="/foto-3x4">foto 3x4</a> e <a href="/imagem-para-pdf">imagens para PDF</a>.</p>
+</Ferramenta>
+
+<script>
+  import { baixar, baixarVarios, formatarBytes, ligarEntrada, semExtensao } from '../lib/arquivos';
+  import { ICONE, botaoIcone } from '../lib/icones';
+  import { $, el, registrarUso } from '../lib/ui';
+
+  interface Item { nome: string; original: number; jpg: Blob | null; url: string | null; erro: boolean }
+  let itens: Item[] = [];
+  type Conversor = (o: { blob: Blob; toType: string; quality: number }) => Promise<Blob | Blob[]>;
+  let heic2any: Conversor | null = null;
+
+  function desenhar() {
+    $('area').hidden = itens.length === 0;
+    const prontas = itens.filter((i) => i.jpg);
+    $('resumo').textContent = `${prontas.length} de ${itens.length} convertidas`;
+    $<HTMLButtonElement>('baixar-todas').disabled = prontas.length === 0;
+    $('lista').replaceChildren(
+      ...itens.map((it) => {
+        const li = el('li', 'flex items-center gap-3 py-3');
+        const prev = el('div', 'size-14 shrink-0 overflow-hidden rounded-md bg-linha');
+        if (it.url) {
+          const im = el('img', 'size-full object-cover');
+          im.src = it.url;
+          im.alt = '';
+          prev.append(im);
+        }
+        const info = el('div', 'min-w-0 flex-1');
+        info.append(el('p', 'truncate font-medium', `${semExtensao(it.nome)}.jpg`));
+        info.append(
+          el(
+            'p',
+            `text-sm ${it.erro ? 'text-vermelho' : 'text-cinza'}`,
+            it.erro ? 'Não deu pra converter esse arquivo.' : it.jpg ? `${formatarBytes(it.original)} → ${formatarBytes(it.jpg.size)}` : 'Convertendo…',
+          ),
+        );
+        li.append(prev, info);
+        if (it.jpg) li.append(botaoIcone('Baixar', ICONE.baixar, () => baixar(`${semExtensao(it.nome)}.jpg`, it.jpg!)));
+        return li;
+      }),
+    );
+  }
+
+  ligarEntrada(
+    'entrada',
+    async (arquivos) => {
+      const novos = arquivos.map((f) => ({ nome: f.name, original: f.size, jpg: null, url: null, erro: false }) as Item);
+      itens.push(...novos);
+      desenhar();
+      heic2any ??= (await import('heic2any')).default as Conversor;
+      for (const [i, it] of novos.entries()) {
+        try {
+          const r = await heic2any!({ blob: arquivos[i], toType: 'image/jpeg', quality: 0.92 });
+          it.jpg = Array.isArray(r) ? r[0] : r;
+          it.url = URL.createObjectURL(it.jpg);
+          registrarUso('usou-heic');
+        } catch {
+          it.erro = true;
+        }
+        desenhar();
+      }
+    },
+    (f) => /\.(heic|heif)$/i.test(f.name) || /heic|heif/.test(f.type),
+  );
+
+  $('baixar-todas').addEventListener('click', () =>
+    baixarVarios('fotos-jpg.zip', itens.filter((i) => i.jpg).map((i) => ({ nome: `${semExtensao(i.nome)}.jpg`, dados: i.jpg! }))),
+  );
+  $('limpar').addEventListener('click', () => {
+    itens.forEach((i) => i.url && URL.revokeObjectURL(i.url));
+    itens = [];
+    desenhar();
+  });
+</script>

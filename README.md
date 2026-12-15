@@ -1,14 +1,14 @@
 # Canivetin Ferramentas
 
-Calculadoras grátis e sem cadastro em [ferramentas.canivetin.com.br](https://ferramentas.canivetin.com.br). Tudo é calculado no navegador.
+Calculadoras e ferramentas de PDF e imagem, grátis e sem cadastro, em [ferramentas.canivetin.com.br](https://ferramentas.canivetin.com.br). Tudo é calculado no navegador.
 
 ## Ferramentas
 
-- Rescisão CLT (aviso prévio proporcional, férias, 13º, FGTS, INSS e IRRF de 2026)
-- Salário líquido
-- Férias e 13º salário
-- Gerador de QR Code Pix (BR Code estático, validado com o exemplo do manual do Banco Central)
-- Preço de freela (valor da hora com MEI ou Simples)
+- **Trabalho e dinheiro:** rescisão CLT, salário líquido, férias e 13º, preço de freela, QR Code Pix
+- **PDF:** juntar, dividir, organizar (girar, reordenar, apagar), assinar, imagens para PDF, PDF para imagem
+- **Imagem:** foto 3x4 (folha 10x15), HEIC para JPG, comprimir imagem
+
+Tudo roda no navegador: pdf-lib para editar PDFs, PDF.js para desenhar as páginas, heic2any para HEIC.
 
 ## Rodando
 

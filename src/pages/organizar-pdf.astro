@@ -1,0 +1,204 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+
+const faq = [
+  {
+    pergunta: 'Girar a página aqui muda o conteúdo?',
+    resposta:
+      'Não. A ferramenta só muda a orientação da página, do mesmo jeito que o leitor de PDF faria. O texto e as imagens continuam iguais e selecionáveis.',
+  },
+  {
+    pergunta: 'Dá pra desfazer uma página apagada?',
+    resposta:
+      'Enquanto você não baixa, dá: clique em restaurar na página apagada. O arquivo original nunca é alterado, a ferramenta sempre gera um PDF novo.',
+  },
+  {
+    pergunta: 'Como mudo a ordem das páginas?',
+    resposta:
+      'No computador, arraste a miniatura pra nova posição. No celular, use as setas de cada página pra andar uma casa pra frente ou pra trás.',
+  },
+  {
+    pergunta: 'Meu PDF é enviado pra algum lugar?',
+    resposta: 'Não. As miniaturas e o arquivo novo são gerados pelo seu navegador, sem upload.',
+  },
+];
+---
+
+<Ferramenta
+  slug="organizar-pdf"
+  title="Organizar PDF: girar, reordenar e apagar páginas grátis | Canivetin"
+  description="Gire páginas deitadas, mude a ordem e apague páginas de um PDF vendo as miniaturas. Grátis, sem cadastro e sem enviar o arquivo."
+  h1="Organizar PDF"
+  lead="Gire as páginas deitadas, mude a ordem e apague o que não precisa, vendo cada página. Seu PDF não sai do aparelho."
+  nomeApp="Organizar PDF"
+  categoria="UtilitiesApplication"
+  faq={faq}
+>
+  <div slot="ferramenta">
+    <div class="max-w-3xl" id="bloco-entrada">
+      <ArquivoEntrada id="entrada" accept="application/pdf,.pdf" titulo="Escolha um PDF" ajuda="As páginas aparecem aqui embaixo." />
+    </div>
+    <p id="erro" class="mt-4 text-vermelho" role="alert" hidden></p>
+
+    <div id="area" hidden>
+      <div class="sticky top-0 z-10 -mx-5 flex flex-wrap items-center gap-3 border-b border-linha bg-papel/95 px-5 py-3 backdrop-blur sm:mx-0 sm:rounded-b-lg sm:px-0">
+        <p class="min-w-0 flex-1 truncate text-sm text-grafite"><span class="font-medium text-tinta" id="nome"></span> · <span id="resumo" class="num"></span></p>
+        <button type="button" id="girar-todas" class="botao">Girar todas</button>
+        <button type="button" id="trocar" class="botao">Outro arquivo</button>
+        <button type="button" id="salvar" class="botao botao-principal">Baixar PDF</button>
+      </div>
+      <ol id="grade" class="miniaturas mt-6"></ol>
+    </div>
+  </div>
+
+  <h2>Como organizar as páginas</h2>
+  <p>
+    Escolha o PDF e espere as miniaturas aparecerem. Cada página tem botões pra girar, apagar e mudar de posição. No computador, também dá pra arrastar a página. Quando terminar, clique em baixar: o arquivo novo sai com as páginas na ordem e na posição que você deixou.
+  </p>
+  <h2>Quando usar</h2>
+  <ul>
+    <li>Documento escaneado com páginas de cabeça pra baixo ou deitadas.</li>
+    <li>Contrato com uma página em branco ou duplicada no meio.</li>
+    <li>Trabalho de faculdade montado fora de ordem.</li>
+  </ul>
+</Ferramenta>
+
+<script>
+  import { organizar, carregar, ErroPdf, type PaginaOrganizada } from '../lib/pdf';
+  import { abrirPdf, renderizarPagina } from '../lib/pdf-render';
+  import { baixar, ehPdf, ligarEntrada, semExtensao } from '../lib/arquivos';
+  import { ICONE, botaoIcone } from '../lib/icones';
+  import { $, el, registrarUso } from '../lib/ui';
+
+  interface Pag extends PaginaOrganizada { apagada: boolean; miniatura: HTMLCanvasElement | null }
+  let bytes: Uint8Array | null = null;
+  let nome = '';
+  let paginas: Pag[] = [];
+  let arrastando: number | null = null;
+
+  function desenhar() {
+    const ativas = paginas.filter((p) => !p.apagada).length;
+    $('resumo').textContent = `${ativas} de ${paginas.length} páginas`;
+    $<HTMLButtonElement>('salvar').disabled = ativas === 0;
+    $('grade').replaceChildren(
+      ...paginas.map((p, i) => {
+        const li = el('li', `miniatura ${p.apagada ? 'apagada' : ''}`);
+        li.draggable = !p.apagada;
+        li.dataset.i = String(i);
+        const moldura = el('div', 'moldura');
+        if (p.miniatura) {
+          p.miniatura.style.transform = `rotate(${p.rotacao}deg)`;
+          moldura.append(p.miniatura);
+        } else moldura.append(el('span', 'text-sm text-cinza', '…'));
+        li.append(moldura);
+        const barra = el('div', 'mt-2 flex items-center justify-between gap-1');
+        barra.append(el('span', 'num text-sm text-cinza', `p. ${p.indice + 1}`));
+        const acoes = el('div', 'flex gap-1');
+        if (p.apagada) {
+          const r = el('button', 'botao h-9 text-sm', 'Restaurar');
+          r.type = 'button';
+          r.addEventListener('click', () => {
+            p.apagada = false;
+            desenhar();
+          });
+          acoes.append(r);
+        } else {
+          acoes.append(
+            botaoIcone('Andar pra trás', ICONE.esquerda, () => mover(i, i - 1), i === 0),
+            botaoIcone('Andar pra frente', ICONE.direita, () => mover(i, i + 1), i === paginas.length - 1),
+            botaoIcone('Girar 90 graus', ICONE.girar, () => {
+              p.rotacao = (p.rotacao + 90) % 360;
+              if (p.miniatura) p.miniatura.style.transform = `rotate(${p.rotacao}deg)`;
+            }),
+            botaoIcone('Apagar página', ICONE.xis, () => {
+              p.apagada = true;
+              desenhar();
+            }),
+          );
+        }
+        barra.append(acoes);
+        li.append(barra);
+        return li;
+      }),
+    );
+  }
+
+  function mover(de: number, para: number) {
+    const [p] = paginas.splice(de, 1);
+    paginas.splice(para, 0, p);
+    desenhar();
+  }
+
+  // Arrastar pra reordenar (desktop)
+  const grade = $('grade');
+  grade.addEventListener('dragstart', (e) => {
+    const li = (e.target as HTMLElement).closest('li');
+    if (!li) return;
+    arrastando = Number(li.dataset.i);
+    li.classList.add('levantada');
+    e.dataTransfer?.setData('text/plain', '');
+  });
+  grade.addEventListener('dragover', (e) => {
+    if (arrastando === null) return;
+    e.preventDefault();
+    const li = (e.target as HTMLElement).closest('li');
+    grade.querySelectorAll('.alvo').forEach((x) => x.classList.remove('alvo'));
+    li?.classList.add('alvo');
+  });
+  grade.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const li = (e.target as HTMLElement).closest('li');
+    if (li && arrastando !== null) mover(arrastando, Number(li.dataset.i));
+  });
+  grade.addEventListener('dragend', () => {
+    arrastando = null;
+    desenhar();
+  });
+
+  async function abrir(f: File) {
+    $('erro').hidden = true;
+    const b = new Uint8Array(await f.arrayBuffer());
+    try {
+      await carregar(b);
+    } catch (e) {
+      $('erro').textContent = e instanceof ErroPdf ? e.message : 'Não deu pra abrir esse arquivo.';
+      $('erro').hidden = false;
+      return;
+    }
+    bytes = b;
+    nome = f.name;
+    $('nome').textContent = nome;
+    const doc = await abrirPdf(b);
+    paginas = Array.from({ length: doc.numPages }, (_, i) => ({ indice: i, rotacao: 0, apagada: false, miniatura: null }));
+    $('bloco-entrada').hidden = true;
+    $('area').hidden = false;
+    desenhar();
+    for (const p of paginas) {
+      p.miniatura = await renderizarPagina(doc, p.indice, { largura: 180 });
+      desenhar();
+    }
+  }
+
+  ligarEntrada('entrada', (fs) => abrir(fs[0]), ehPdf);
+
+  $('girar-todas').addEventListener('click', () => {
+    paginas.forEach((p) => (p.rotacao = (p.rotacao + 90) % 360));
+    desenhar();
+  });
+  $('trocar').addEventListener('click', () => {
+    bytes = null;
+    paginas = [];
+    $('area').hidden = true;
+    $('bloco-entrada').hidden = false;
+  });
+  $('salvar').addEventListener('click', async () => {
+    if (!bytes) return;
+    const saida = await organizar(
+      bytes,
+      paginas.filter((p) => !p.apagada).map(({ indice, rotacao }) => ({ indice, rotacao })),
+    );
+    baixar(`${semExtensao(nome)}-organizado.pdf`, saida, 'application/pdf');
+    registrarUso('usou-organizar-pdf');
+  });
+</script>

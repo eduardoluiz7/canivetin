@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ferramentas } from '../data/ferramentas';
+import { categorias, ferramentas } from '../data/ferramentas';
 
 const schema = [
   {
@@ -11,66 +11,70 @@ const schema = [
     inLanguage: 'pt-BR',
   },
 ];
+let contador = 0;
 ---
 
 <Base
-  title="Canivetin | Calculadoras trabalhistas e ferramentas grátis"
-  description="Calculadora de rescisão, férias, salário líquido e outras ferramentas grátis, sem cadastro. Os cálculos rodam no seu navegador."
+  title="Canivetin | Calculadoras, PDF e imagem, grátis e sem cadastro"
+  description="Calculadora de rescisão, salário líquido e férias, ferramentas de PDF (juntar, dividir, assinar) e de imagem (foto 3x4, HEIC para JPG). Tudo no navegador, sem enviar arquivos."
   schema={schema}
 >
   <section class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
-    <h1 class="max-w-[18ch] text-[2.25rem] font-semibold leading-[1.08] sm:text-[3.25rem]">
-      A conta certa, sem planilha e sem cadastro.
+    <h1 class="max-w-[16ch] text-[2.5rem] font-semibold leading-[1.05] sm:text-[3.75rem]">
+      Pequenas ferramentas pra <span class="destaque">resolver logo</span>.
     </h1>
-    <p class="mt-5 max-w-[52ch] text-lg text-grafite">
-      Calculadoras pra rescisão, férias, salário e outras contas que aparecem no meio da semana. Você preenche, o resultado sai na hora, e nada do que digita sai do seu navegador.
+    <p class="mt-6 max-w-[54ch] text-lg text-grafite">
+      Calcule rescisão e salário, junte e assine PDFs, prepare a foto 3x4. Sem cadastro e sem upload: tudo acontece no seu navegador, e seus arquivos não saem do seu aparelho.
     </p>
   </section>
 
-  <section id="ferramentas" class="mx-auto mt-16 max-w-6xl scroll-mt-6 px-5 sm:px-8" aria-labelledby="titulo-lista">
-    <div class="flex items-baseline justify-between border-b border-tinta pb-3">
-      <h2 id="titulo-lista" class="text-sm font-medium">Ferramentas</h2>
-      <p class="num text-sm text-cinza">{ferramentas.filter((f) => f.pronta).length} no ar</p>
-    </div>
-    <ol>
-      {ferramentas.map((f, i) => {
-        const n = String(i + 1).padStart(2, '0');
-        const conteudo = (
-          <>
-            <span class="num w-8 shrink-0 pt-0.5 text-sm text-cinza">{n}</span>
-            <span class="flex-1">
-              <span class="block text-lg font-medium">{f.nome}</span>
-              <span class="mt-0.5 block text-grafite">{f.resumo}</span>
-            </span>
-            {f.pronta ? (
-              <span aria-hidden="true" class="seta pt-1 text-lg text-cinza">→</span>
-            ) : (
-              <span class="shrink-0 pt-1 text-xs uppercase tracking-[0.08em] text-cinza">em breve</span>
-            )}
-          </>
-        );
-        return (
-          <li class="border-b border-linha">
-            {f.pronta ? (
-              <a href={`/${f.slug}`} class="linha group flex gap-4 py-5 sm:gap-6">{conteudo}</a>
-            ) : (
-              <div class="flex gap-4 py-5 opacity-60 sm:gap-6">{conteudo}</div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  </section>
+  <div id="ferramentas" class="mx-auto mt-16 max-w-6xl scroll-mt-6 space-y-16 px-5 sm:px-8">
+    {categorias.map((c) => {
+      const lista = ferramentas.filter((f) => f.categoria === c.id);
+      return (
+        <section aria-labelledby={`cat-${c.id}`} class="grid gap-x-12 gap-y-4 lg:grid-cols-[16rem_1fr]">
+          <header class="lg:pt-5">
+            <h2 id={`cat-${c.id}`} class="text-[1.5rem] font-semibold leading-tight">{c.nome}</h2>
+            <p class="mt-1.5 text-[0.9375rem] text-grafite">{c.descricao}</p>
+          </header>
+          <ol class="border-t-2 border-tinta">
+            {lista.map((f) => {
+              contador++;
+              const n = String(contador).padStart(2, '0');
+              return (
+                <li class="border-b border-linha">
+                  <a href={`/${f.slug}`} class="linha flex items-start gap-4 py-4 sm:gap-6">
+                    <span class="num w-7 shrink-0 pt-1 text-sm text-cinza">{n}</span>
+                    <span class="flex-1">
+                      <span class="block text-lg font-semibold">{f.nome}</span>
+                      <span class="mt-0.5 block text-grafite">{f.resumo}</span>
+                    </span>
+                    <span aria-hidden="true" class="seta pt-1 text-lg text-cinza">→</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      );
+    })}
+  </div>
 </Base>
 
 <style>
   .seta {
     transition: transform 200ms var(--ease-out), color 150ms ease;
   }
+  .linha {
+    transition: background-color 150ms ease;
+  }
   @media (hover: hover) and (pointer: fine) {
     .linha:hover .seta {
       transform: translateX(4px);
-      color: var(--color-vermelho);
+      color: var(--color-cobalto);
+    }
+    .linha:hover {
+      background: linear-gradient(90deg, var(--color-cobalto-claro), transparent 70%);
     }
   }
 </style>

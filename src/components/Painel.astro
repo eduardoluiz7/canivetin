@@ -4,7 +4,7 @@ interface Props { titulo: string; nota?: string; id?: string }
 const { titulo, nota, id = 'titulo-resultado' } = Astro.props;
 ---
 <section aria-labelledby={id} class="lg:sticky lg:top-6">
-  <div class="rounded-lg border border-linha-forte bg-folha shadow-[0_1px_0_rgb(26_25_22/0.04),0_8px_24px_-12px_rgb(26_25_22/0.12)]">
+  <div class="rounded-lg border border-linha bg-folha shadow-[0_1px_0_rgb(14_21_48/0.04),0_8px_24px_-12px_rgb(14_21_48/0.10)]">
     <div class="flex items-baseline justify-between border-b border-linha px-5 py-4 sm:px-6">
       <h2 id={id} class="text-sm font-medium">{titulo}</h2>
       {nota && <p class="text-xs text-cinza">{nota}</p>}

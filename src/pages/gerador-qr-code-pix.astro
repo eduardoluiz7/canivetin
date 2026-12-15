@@ -103,8 +103,8 @@ const faq = [
           <p class="mt-0.5 truncate font-medium" id="mostra-nome">—</p>
           <p class="num truncate text-sm text-cinza" id="mostra-chave">—</p>
           <div class="mt-5 flex flex-wrap gap-2">
-            <button type="button" id="baixar-png" class="botao pressionavel" disabled>Baixar PNG</button>
-            <button type="button" id="baixar-svg" class="botao pressionavel" disabled>SVG</button>
+            <button type="button" id="baixar-png" class="botao" disabled>Baixar PNG</button>
+            <button type="button" id="baixar-svg" class="botao" disabled>SVG</button>
           </div>
         </div>
       </div>
@@ -113,7 +113,7 @@ const faq = [
         <p class="campo-label">Pix copia e cola</p>
         <div class="flex gap-2">
           <output id="codigo" class="num block min-h-[2.75rem] flex-1 break-all rounded-md border border-linha bg-papel px-3 py-2.5 text-xs leading-relaxed text-grafite">—</output>
-          <button type="button" id="copiar" class="botao botao-escuro pressionavel w-24 shrink-0 self-start" disabled>Copiar</button>
+          <button type="button" id="copiar" class="botao botao-principal w-24 shrink-0 self-start" disabled>Copiar</button>
         </div>
       </div>
     </Painel>
@@ -140,30 +140,6 @@ const faq = [
 
 <style>
   .mais summary::-webkit-details-marker { display: none; }
-  .botao {
-    height: 2.5rem;
-    padding: 0 0.9rem;
-    border-radius: 6px;
-    border: 1px solid var(--color-linha-forte);
-    background: var(--color-folha);
-    font-size: 0.875rem;
-    font-weight: 500;
-    transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
-  }
-  .botao-escuro {
-    background: var(--color-tinta);
-    border-color: var(--color-tinta);
-    color: var(--color-papel);
-  }
-  .botao:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    transform: none;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .botao:not(:disabled):not(.botao-escuro):hover { border-color: var(--color-cinza); }
-    .botao-escuro:not(:disabled):hover { background: #33312c; }
-  }
 </style>
 
 <script>

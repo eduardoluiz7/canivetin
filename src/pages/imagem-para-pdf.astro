@@ -1,0 +1,171 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import ArquivoEntrada from '../components/ArquivoEntrada.astro';
+import Segmentos from '../components/Segmentos.astro';
+
+const faq = [
+  {
+    pergunta: 'Quais formatos de imagem funcionam?',
+    resposta:
+      'JPG, PNG, WebP e GIF, e qualquer outro que o seu navegador consiga abrir. Fotos HEIC de iPhone precisam ser convertidas antes, com a ferramenta <a href="/heic-para-jpg">HEIC para JPG</a>.',
+  },
+  {
+    pergunta: 'A imagem perde qualidade?',
+    resposta:
+      'JPG e PNG entram no PDF do jeito que estão, sem recompressão. Os outros formatos são convertidos pra JPG em alta qualidade.',
+  },
+  {
+    pergunta: 'Qual tamanho de página escolher?',
+    resposta:
+      'A4 é o padrão pra imprimir e anexar em formulário. "Tamanho da foto" faz cada página do tamanho exato da imagem, bom pra quem só vai ver na tela.',
+  },
+  {
+    pergunta: 'Dá pra montar um PDF com fotos de documento?',
+    resposta:
+      'Dá. Fotografe frente e verso do RG ou da CNH, escolha as fotos na ordem e baixe o PDF. Tudo fica no seu aparelho, nada é enviado.',
+  },
+];
+---
+
+<Ferramenta
+  slug="imagem-para-pdf"
+  title="Imagem para PDF: junte JPG e PNG num PDF grátis | Canivetin"
+  description="Transforme fotos e prints (JPG, PNG, WebP) num PDF, uma imagem por página, em A4 ou no tamanho da foto. Grátis e sem enviar arquivos."
+  h1="Imagens para PDF"
+  lead="Junte fotos e prints num PDF, uma imagem por página. Ótimo pra documentos fotografados com o celular."
+  nomeApp="Imagens para PDF"
+  categoria="UtilitiesApplication"
+  faq={faq}
+>
+  <div slot="ferramenta">
+    <div class="max-w-3xl">
+      <ArquivoEntrada id="entrada" accept="image/*" multiple titulo="Escolha as imagens" ajuda="JPG, PNG, WebP. Pode escolher várias." />
+    </div>
+    <p id="erro" class="mt-4 text-vermelho" role="alert" hidden></p>
+
+    <div id="area" class="mt-8" hidden>
+      <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]">
+        <form id="opcoes" class="space-y-6 lg:sticky lg:top-6" novalidate>
+          <Segmentos nome="tamanho" legenda="Tamanho da página" opcoes={[{ valor: 'a4', rotulo: 'A4' }, { valor: 'carta', rotulo: 'Carta' }, { valor: 'imagem', rotulo: 'Tamanho da foto' }]} />
+          <Segmentos nome="margem" legenda="Margem" opcoes={[{ valor: '0', rotulo: 'Sem' }, { valor: '18', rotulo: 'Pequena' }, { valor: '42', rotulo: 'Grande' }]} marcado="18" />
+          <div class="flex flex-wrap gap-3">
+            <button type="button" id="gerar" class="botao botao-principal h-11 px-5 text-base">Gerar PDF</button>
+            <button type="button" id="limpar" class="botao h-11">Limpar</button>
+          </div>
+          <p id="status" class="text-sm text-grafite" role="status"></p>
+        </form>
+        <ol id="grade" class="miniaturas"></ol>
+      </div>
+    </div>
+  </div>
+
+  <h2>Como transformar imagens em PDF</h2>
+  <p>
+    Escolha as imagens (ou cole um print com Ctrl+V). Elas aparecem na ordem em que entraram; use as setas pra mudar. Escolha o tamanho da página e a margem e clique em gerar. Em A4 e Carta, a página fica deitada sozinha quando a foto é horizontal.
+  </p>
+</Ferramenta>
+
+<script>
+  import { imagensParaPdf, type ImagemParaPdf, type TamanhoPagina } from '../lib/pdf';
+  import { baixar, canvasParaBlob, carregarImagem, ehImagem, formatarBytes, ligarEntrada } from '../lib/arquivos';
+  import { ICONE, botaoIcone } from '../lib/icones';
+  import { $, el, registrarUso } from '../lib/ui';
+
+  interface Item { nome: string; arquivo: File; img: HTMLImageElement }
+  let itens: Item[] = [];
+
+  function desenhar() {
+    $('area').hidden = itens.length === 0;
+    $('grade').replaceChildren(
+      ...itens.map((it, i) => {
+        const li = el('li', 'miniatura');
+        const m = el('div', 'moldura');
+        m.append(it.img);
+        const barra = el('div', 'mt-2 flex items-center justify-between gap-1');
+        barra.append(el('span', 'num text-sm text-cinza', String(i + 1)));
+        const acoes = el('div', 'flex gap-1');
+        acoes.append(
+          botaoIcone('Andar pra trás', ICONE.esquerda, () => mover(i, -1), i === 0),
+          botaoIcone('Andar pra frente', ICONE.direita, () => mover(i, 1), i === itens.length - 1),
+          botaoIcone('Tirar', ICONE.xis, () => {
+            itens.splice(i, 1);
+            desenhar();
+          }),
+        );
+        barra.append(acoes);
+        li.append(m, barra);
+        return li;
+      }),
+    );
+  }
+  function mover(i: number, d: number) {
+    [itens[i], itens[i + d]] = [itens[i + d], itens[i]];
+    desenhar();
+  }
+
+  ligarEntrada(
+    'entrada',
+    async (arquivos) => {
+      $('erro').hidden = true;
+      const falhas: string[] = [];
+      for (const f of arquivos) {
+        try {
+          itens.push({ nome: f.name, arquivo: f, img: await carregarImagem(f) });
+        } catch {
+          falhas.push(f.name);
+        }
+      }
+      if (falhas.length) {
+        const heic = falhas.some((n) => /\.(heic|heif)$/i.test(n));
+        $('erro').innerHTML = '';
+        $('erro').append(
+          `Não deu pra abrir: ${falhas.join(', ')}. `,
+          ...(heic ? [Object.assign(el('a', 'underline', 'Converta HEIC para JPG primeiro.'), { href: '/heic-para-jpg' })] : []),
+        );
+        $('erro').hidden = false;
+      }
+      desenhar();
+    },
+    ehImagem,
+  );
+
+  async function preparar(it: Item): Promise<ImagemParaPdf> {
+    const { naturalWidth: w, naturalHeight: h } = it.img;
+    if (it.arquivo.type === 'image/jpeg') return { bytes: new Uint8Array(await it.arquivo.arrayBuffer()), tipo: 'jpg', largura: w, altura: h };
+    if (it.arquivo.type === 'image/png') return { bytes: new Uint8Array(await it.arquivo.arrayBuffer()), tipo: 'png', largura: w, altura: h };
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(it.img, 0, 0);
+    const blob = await canvasParaBlob(c, 'image/jpeg', 0.92);
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), tipo: 'jpg', largura: w, altura: h };
+  }
+
+  $('gerar').addEventListener('click', async () => {
+    if (!itens.length) return;
+    const d = new FormData($<HTMLFormElement>('opcoes'));
+    const botao = $<HTMLButtonElement>('gerar');
+    botao.disabled = true;
+    $('status').textContent = 'Gerando…';
+    try {
+      const imgs = [];
+      for (const it of itens) imgs.push(await preparar(it));
+      const pdf = await imagensParaPdf(imgs, d.get('tamanho') as TamanhoPagina, Number(d.get('margem')));
+      baixar('imagens.pdf', pdf, 'application/pdf');
+      registrarUso('usou-imagem-para-pdf');
+      $('status').textContent = `Pronto: ${itens.length} ${itens.length === 1 ? 'página' : 'páginas'}, ${formatarBytes(pdf.length)}.`;
+    } catch {
+      $('status').textContent = 'Algo deu errado ao montar o PDF.';
+    } finally {
+      botao.disabled = false;
+    }
+  });
+  $('limpar').addEventListener('click', () => {
+    itens = [];
+    $('status').textContent = '';
+    desenhar();
+  });
+</script>
