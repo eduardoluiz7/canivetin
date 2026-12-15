@@ -1,0 +1,16 @@
+---
+/**
+ * Espaço de anúncio. Só aparece quando PUBLIC_ADSENSE_CLIENT estiver definido,
+ * assim o site não mostra caixas vazias antes da aprovação do AdSense.
+ * A altura fica reservada para o anúncio não empurrar o conteúdo ao carregar.
+ */
+interface Props { slot: string; class?: string }
+const { slot, class: cls = '' } = Astro.props;
+const client = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+---
+{client && (
+  <aside class={`min-h-[280px] ${cls}`} aria-label="Publicidade">
+    <p class="mb-1 text-[0.6875rem] uppercase tracking-[0.08em] text-cinza">Publicidade</p>
+    <ins class="adsbygoogle block" data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+)}

@@ -1,0 +1,43 @@
+---
+import Guia from '../layouts/Guia.astro';
+const faq = [
+  { pergunta: 'Qual a diferença entre resume e CV?', resposta: 'Nos Estados Unidos e no Canadá, <em>resume</em> é o documento curto de 1 a 2 páginas usado em vagas de mercado. <em>CV</em> (curriculum vitae) é o documento acadêmico longo. No Reino Unido e na Europa, CV é o nome comum para o documento curto.' },
+  { pergunta: 'Como traduzir "ensino médio" e "graduação"?', resposta: 'Ensino médio: <em>High school diploma</em>. Graduação: <em>Bachelor\'s degree</em> (B.Sc., B.A.). Técnico: <em>Technical degree</em>. Pós-graduação lato sensu: <em>Graduate certificate</em> ou <em>Specialization</em>. Mestrado: <em>Master\'s degree</em>.' },
+  { pergunta: 'Coloco foto no currículo em inglês?', resposta: 'Não. Nos Estados Unidos, Canadá e Reino Unido, foto, idade e estado civil não devem aparecer, para evitar discriminação.' },
+  { pergunta: 'Como faço a versão em inglês no gerador?', resposta: 'Monte seu currículo em português e use <strong>Opções → Criar versão em inglês</strong>. Os títulos das seções e as datas mudam para inglês; você traduz o texto e as duas versões ficam salvas.' },
+];
+---
+<Guia
+  slug="curriculo-em-ingles"
+  title="Currículo em inglês (resume): modelo, termos e exemplo | Canivetin"
+  description="Como fazer currículo em inglês para vagas internacionais e remotas: estrutura do resume, tradução de cargos e formação, verbos de ação e modelo pronto para editar."
+  h1="Currículo em inglês"
+  lead="Para vagas no exterior ou remotas, o resume segue regras um pouco diferentes das brasileiras. Comece pelo exemplo e adapte."
+  exemplo="ingles"
+  rotuloExemplo="Usar este exemplo no gerador"
+  faq={faq}
+>
+  <h2>Nomes das seções</h2>
+  <ul>
+    <li>Resumo: <strong>Summary</strong></li>
+    <li>Experiência profissional: <strong>Professional experience</strong> ou <strong>Work experience</strong></li>
+    <li>Formação: <strong>Education</strong></li>
+    <li>Habilidades: <strong>Skills</strong></li>
+    <li>Idiomas: <strong>Languages</strong></li>
+    <li>Cursos e certificações: <strong>Courses and certifications</strong></li>
+  </ul>
+  <p>No gerador, ao escolher <strong>EN</strong>, esses títulos e as datas ("Mar 2024 – Present") mudam sozinhos.</p>
+
+  <h2>Telefone e localização</h2>
+  <p>Escreva o telefone com o código do país: <strong>+55 11 98765-4321</strong>. Na cidade, use "São Paulo, Brazil". Se a vaga for remota, vale dizer o fuso horário ou "Open to remote work".</p>
+
+  <h2>Verbos no passado, sem "I"</h2>
+  <p>Em inglês, as realizações começam direto com o verbo no passado, sem pronome: <em>Led</em>, <em>Built</em>, <em>Reduced</em>, <em>Increased</em>, <em>Launched</em>. Para o emprego atual, também é comum usar o passado em realizações já concluídas.</p>
+  <p><strong>Exemplo:</strong> "Reduced monthly closing time from 8 to 4 business days by standardizing bank reconciliation."</p>
+
+  <h2>Como traduzir cargos</h2>
+  <p>Não traduza ao pé da letra: procure como o cargo aparece em vagas do país para onde você vai mandar. "Analista de sistemas" costuma virar <em>Software Engineer</em> ou <em>Systems Analyst</em>; "Auxiliar administrativo" vira <em>Administrative Assistant</em>. Nomes de empresas e de faculdades ficam em português.</p>
+
+  <h2>Nível de inglês</h2>
+  <p>Seja honesto. Se tiver certificado (TOEFL, IELTS, Cambridge), coloque a nota. Os níveis do gerador ficam assim: Basic, Intermediate, Advanced, Fluent e Native.</p>
+</Guia>

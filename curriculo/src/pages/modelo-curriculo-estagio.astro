@@ -1,0 +1,30 @@
+---
+import Guia from '../layouts/Guia.astro';
+const faq = [
+  { pergunta: 'Coloco o período da faculdade no currículo de estágio?', resposta: 'Sim, e a previsão de formatura. Muitas vagas pedem um semestre mínimo ou máximo, e o recrutador filtra por isso.' },
+  { pergunta: 'Empresa júnior e iniciação científica contam como experiência?', resposta: 'Contam. Coloque na seção de experiência, com o que você fez e o resultado, igual a um emprego.' },
+  { pergunta: 'Quantas horas posso estagiar?', resposta: 'Até 6 horas por dia e 30 por semana para quem está no ensino superior, pela Lei do Estágio (Lei 11.788/2008). Diga sua disponibilidade no currículo.' },
+  { pergunta: 'Preciso de LinkedIn para estágio?', resposta: 'Não é obrigatório, mas ajuda, principalmente em empresas grandes. Se tiver portfólio ou GitHub, coloque também.' },
+];
+---
+<Guia
+  slug="modelo-curriculo-estagio"
+  title="Modelo de currículo para estágio, com exemplo para editar | Canivetin"
+  description="Modelo de currículo para estágio: como mostrar faculdade, projetos, empresa júnior e cursos. Exemplo pronto para editar e baixar em PDF grátis."
+  h1="Currículo para estágio"
+  lead="Para estágio, faculdade, projetos e disponibilidade de horário pesam tanto quanto experiência. O exemplo mostra como organizar tudo em uma página."
+  exemplo="estagio"
+  faq={faq}
+>
+  <h2>Comece pelo que a vaga filtra</h2>
+  <p>Vagas de estágio costumam filtrar por curso, semestre, ano de formatura e horário disponível. Deixe essas informações fáceis de achar: no cargo ("Estudante de Engenharia de Produção"), no resumo e na formação.</p>
+
+  <h2>Projetos são experiência</h2>
+  <p>Empresa júnior, iniciação científica, monitoria, trabalho de conclusão, hackathon, projetos de disciplina com cliente real. Descreva como uma experiência: o que você fez e o resultado, com números se der. "Mapeei o processo de expedição e cortei 25 minutos por lote" diz muito mais que "participei de projeto de melhoria".</p>
+
+  <h2>Habilidades técnicas</h2>
+  <p>Liste as ferramentas que você sabe usar de verdade e que aparecem nas vagas da sua área: Excel, Python, AutoCAD, Power BI, SQL, pacote Adobe. Cursos com certificado entram na seção de cursos.</p>
+
+  <h2>Uma página, sempre</h2>
+  <p>No estágio, uma página é suficiente. Se passar, use o modelo Compacto e corte o que não tem relação com a vaga.</p>
+</Guia>

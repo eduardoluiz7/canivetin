@@ -1,0 +1,21 @@
+---
+/** Mês e ano em dois selects. O script junta os dois no formato "2024-03". */
+interface Props { rotulo: string; campo: string }
+const { rotulo, campo } = Astro.props;
+const meses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const agora = new Date().getFullYear();
+const anos = Array.from({ length: agora + 7 - 1960 }, (_, i) => agora + 6 - i);
+---
+<fieldset class="min-w-0" data-mesano={campo}>
+  <legend class="campo-label">{rotulo}</legend>
+  <div class="grid grid-cols-[1fr_1.15fr] gap-2">
+    <select class="campo seletor" data-parte="mes" aria-label={`${rotulo}: mês`}>
+      <option value="">Mês</option>
+      {meses.map((m, i) => <option value={String(i + 1).padStart(2, '0')}>{m}</option>)}
+    </select>
+    <select class="campo seletor" data-parte="ano" aria-label={`${rotulo}: ano`}>
+      <option value="">Ano</option>
+      {anos.map((a) => <option value={a}>{a}</option>)}
+    </select>
+  </div>
+</fieldset>

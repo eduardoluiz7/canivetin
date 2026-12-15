@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import Editor from '../components/Editor.astro';
+import AdSlot from '../components/AdSlot.astro';
+import Faq from '../components/Faq.astro';
+import { guias } from '../data/paginas';
+
+const faq = [
+  {
+    pergunta: 'O gerador de currículo é grátis mesmo?',
+    resposta: 'Sim. Você monta, baixa o PDF quantas vezes quiser e não precisa criar conta. O site se mantém com anúncios.',
+  },
+  {
+    pergunta: 'Meus dados ficam salvos onde?',
+    resposta: 'Só no seu navegador, neste aparelho. Nada do que você digita é enviado para um servidor. Se for trocar de computador ou limpar o navegador, use <strong>Opções → Baixar backup</strong> e depois <strong>Abrir backup</strong> no outro aparelho.',
+  },
+  {
+    pergunta: 'O PDF passa nos sistemas de triagem (ATS) como Gupy?',
+    resposta: 'O PDF é gerado com texto de verdade, numa coluna, sem tabelas nem imagens, e com títulos de seção comuns como "Experiência profissional". É o formato que esses sistemas leem melhor. Mesmo assim, preencha também os campos do site da vaga, que é de onde muitos deles tiram os dados.',
+  },
+  {
+    pergunta: 'Preciso colocar foto, CPF ou estado civil?',
+    resposta: 'Não. Hoje o currículo não leva foto (salvo pedido da vaga), nem documentos, idade, estado civil ou filhos. Esses dados não ajudam a avaliar seu trabalho e podem abrir espaço para discriminação.',
+  },
+  {
+    pergunta: 'Como faço uma versão em inglês?',
+    resposta: 'Em <strong>Opções → Criar versão em inglês</strong>. O site copia seu currículo, troca os títulos e as datas para inglês e você traduz o texto. As duas versões ficam salvas na lista. Veja também o <a href="/curriculo-em-ingles">guia de currículo em inglês</a>.',
+  },
+  {
+    pergunta: 'Quantas páginas o currículo deve ter?',
+    resposta: 'Uma página para quem está começando ou tem até uns 5 anos de experiência. Duas no máximo para trajetórias longas. Se passar, experimente o modelo Compacto.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Gerador de currículo Canivetin',
+    url: 'https://curriculo.canivetin.com.br',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Qualquer navegador',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: f.resposta.replace(/<[^>]+>/g, '') },
+    })),
+  },
+];
+---
+
+<Base
+  title="Gerador de currículo grátis em PDF, sem cadastro | Canivetin"
+  description="Monte seu currículo com prévia ao vivo, 4 modelos aceitos por sistemas de triagem (ATS), nota com dicas e versão em inglês. Baixe o PDF grátis, sem criar conta."
+  schema={schema}
+>
+  <section class="mx-auto max-w-[90rem] px-5 pb-8 pt-10 sm:px-8 sm:pt-14">
+    <h1 class="max-w-[22ch] text-[2.25rem] font-semibold leading-[1.08] sm:text-[3rem]">
+      Faça seu currículo e baixe em PDF, <span class="destaque">sem cadastro</span>.
+    </h1>
+    <p class="mt-4 max-w-[60ch] text-lg text-grafite">
+      Preencha os campos e veja o PDF tomando forma na prévia. O que você digita fica só neste navegador.
+    </p>
+  </section>
+
+  <Editor />
+
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <AdSlot slot="curriculo-meio" class="mx-auto mt-16 max-w-3xl" />
+
+    <article class="texto mt-20">
+      <h2>Como usar o gerador</h2>
+      <ol class="list-decimal space-y-2 pl-5">
+        <li><strong>Preencha seus dados.</strong> Comece pelo nome, contato e o cargo que você procura. A prévia ao lado mostra o PDF exatamente como ele vai sair.</li>
+        <li><strong>Conte o que você fez, não só o que fazia.</strong> Em cada experiência, escreva uma realização por linha, começando com um verbo: "Reduzi", "Organizei", "Atendi". Se travar, abra <em>Sem ideias?</em> e escolha sua área.</li>
+        <li><strong>Veja a aba Revisão.</strong> Ela dá uma nota de 0 a 100 e diz o que falta: números nos resultados, tamanho do resumo, habilidades.</li>
+        <li><strong>Escolha o modelo e baixe.</strong> Os quatro modelos usam uma coluna só e texto selecionável, que os sistemas de triagem conseguem ler.</li>
+      </ol>
+
+      <h2>Qual modelo escolher</h2>
+      <ul>
+        <li><strong>Clássico:</strong> letra serifada e cabeçalho centralizado. Funciona em qualquer área, de escritório a saúde.</li>
+        <li><strong>Moderno:</strong> sem serifa, com títulos na cor escolhida. Bom para tecnologia, marketing e vagas em empresas jovens.</li>
+        <li><strong>Compacto:</strong> letra menor e margens curtas. Use quando o currículo passar de uma página por pouco.</li>
+        <li><strong>Executivo:</strong> títulos das seções na margem, para quem tem vários cargos e quer uma leitura bem organizada.</li>
+      </ul>
+
+      <h2>Guias e modelos prontos</h2>
+      <ul>
+        {guias.map((g) => <li><a href={`/${g.slug}`}>{g.nome}</a>: {g.resumo}</li>)}
+      </ul>
+
+      <h2>Perguntas frequentes</h2>
+      <Faq itens={faq} />
+    </article>
+  </div>
+</Base>

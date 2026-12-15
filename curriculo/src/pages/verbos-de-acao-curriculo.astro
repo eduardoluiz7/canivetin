@@ -1,0 +1,36 @@
+---
+import Guia from '../layouts/Guia.astro';
+import { areas } from '../lib/dicas';
+const faq = [
+  { pergunta: 'Por que começar as frases com verbo?', resposta: 'O verbo mostra o que você fez, e o recrutador lê o currículo em poucos segundos. "Reduzi custos em 15%" é mais rápido de entender e mais convincente que "Responsável pela área de compras".' },
+  { pergunta: 'Uso o verbo no passado ou no presente?', resposta: 'No passado, em primeira pessoa e sem o "eu": "Organizei", "Atendi", "Criei". Funciona até para o emprego atual, porque você descreve realizações já feitas.' },
+  { pergunta: 'Posso repetir o mesmo verbo?', resposta: 'Evite repetir o mesmo verbo muitas vezes seguidas. A lista desta página ajuda a variar sem perder a clareza.' },
+];
+---
+<Guia
+  slug="verbos-de-acao-curriculo"
+  title="Verbos de ação para currículo: lista por área com exemplos | Canivetin"
+  description="Lista de verbos de ação para currículo por área (administrativo, vendas, TI, saúde, educação, logística, marketing e primeiro emprego), com exemplos de frases e versões em inglês."
+  h1="Verbos de ação para currículo"
+  lead="Comece cada realização com um destes verbos e complete com o resultado. Eles também estão no gerador, na seção de experiência."
+  faq={faq}
+>
+  <h2>A fórmula</h2>
+  <p><strong>Verbo no passado + o que você fez + resultado com número.</strong> Por exemplo: "Negociei prazos com 30 fornecedores e diminuí em 18% os pagamentos com juros". Se não tiver um número exato, uma estimativa honesta ("cerca de 50 atendimentos por dia") já ajuda.</p>
+
+  {areas.map((a) => (
+    <>
+      <h2>{a.nome}</h2>
+      <p><strong>Em português:</strong> {a.verbos.join(', ')}.</p>
+      <p><strong>Em inglês:</strong> {a.verbosEn.join(', ')}.</p>
+      <p><strong>Exemplo:</strong> {a.exemplo}.</p>
+    </>
+  ))}
+
+  <h2>Frases para evitar</h2>
+  <ul>
+    <li><strong>"Responsável por…"</strong> descreve a função, não o que você conseguiu.</li>
+    <li><strong>"Auxiliava em…"</strong> diminui sua participação. Diga o que exatamente você fazia.</li>
+    <li><strong>"Proativo, dinâmico, comunicativo"</strong> sem exemplo não convence. Mostre com um fato.</li>
+  </ul>
+</Guia>

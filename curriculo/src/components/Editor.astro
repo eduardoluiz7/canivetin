@@ -1,0 +1,263 @@
+---
+/**
+ * Editor do currículo: formulário à esquerda, prévia do PDF à direita.
+ * Toda a lógica está em src/scripts/editor.ts.
+ */
+import Campo from './Campo.astro';
+import MesAno from './MesAno.astro';
+import { modelos, cores } from '../lib/tipos';
+import { areas } from '../lib/dicas';
+---
+
+<div id="editor" class="editor mx-auto grid max-w-[90rem] gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:gap-12">
+  <!-- Coluna do formulário -->
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="min-w-[12rem] flex-1">
+        <label class="campo-label" for="lista-cv">Currículo</label>
+        <select id="lista-cv" class="campo seletor"></select>
+      </div>
+      <details class="menu relative" id="menu-cv">
+        <summary class="botao pressionavel list-none">Opções<svg class="size-3.5 text-cinza" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="menu-lista" role="menu">
+          <button type="button" role="menuitem" data-acao="novo">Novo currículo em branco</button>
+          <button type="button" role="menuitem" data-acao="duplicar">Duplicar este</button>
+          <button type="button" role="menuitem" data-acao="ingles">Criar versão em inglês</button>
+          <button type="button" role="menuitem" data-acao="renomear">Renomear</button>
+          <hr />
+          <button type="button" role="menuitem" data-acao="exportar">Baixar backup (.json)</button>
+          <button type="button" role="menuitem" data-acao="importar">Abrir backup</button>
+          <hr />
+          <button type="button" role="menuitem" data-acao="apagar" class="perigo">Apagar este currículo</button>
+        </div>
+      </details>
+      <input type="file" id="arquivo-backup" accept=".json,application/json" hidden />
+    </div>
+    <p id="status-salvo" class="mt-2 h-5 text-[0.8125rem] text-cinza" aria-live="polite"></p>
+
+    <div class="abas mt-4" role="tablist" aria-label="Editor">
+      <button type="button" role="tab" id="aba-conteudo" aria-controls="painel-conteudo" aria-selected="true">Conteúdo</button>
+      <button type="button" role="tab" id="aba-revisao" aria-controls="painel-revisao" aria-selected="false">
+        Revisão <span id="nota-aba" class="nota-aba num">0</span>
+      </button>
+    </div>
+
+    <form id="form-cv" class="mt-5 space-y-5" autocomplete="off" role="tabpanel" aria-labelledby="aba-conteudo" onsubmit="return false">
+      <section class="bloco" aria-labelledby="t-pessoal">
+        <h2 id="t-pessoal" class="bloco-titulo">Dados pessoais</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Campo class="sm:col-span-2" rotulo="Nome completo" campo="pessoal.nome" auto="name" />
+          <Campo class="sm:col-span-2" rotulo="Cargo ou objetivo" campo="pessoal.cargo" dica="Ex.: Auxiliar administrativo" ajuda="A vaga que você procura ou seu cargo atual." />
+          <Campo rotulo="E-mail" campo="pessoal.email" tipo="email" auto="email" />
+          <Campo rotulo="Telefone" campo="pessoal.telefone" tipo="tel" auto="tel" dica="(11) 98765-4321" />
+          <Campo rotulo="Cidade" campo="pessoal.cidade" dica="São Paulo, SP" auto="address-level2" />
+          <Campo rotulo="LinkedIn" campo="pessoal.linkedin" dica="linkedin.com/in/seunome" />
+          <Campo class="sm:col-span-2" rotulo="Site ou portfólio (opcional)" campo="pessoal.site" />
+        </div>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-resumo">
+        <h2 id="t-resumo" class="bloco-titulo">Resumo</h2>
+        <Campo rotulo="Quem você é, em 2 a 4 frases" campo="resumo" tipo="area" linhas={4} />
+        <p class="campo-ajuda flex justify-between gap-4"><span>Conte sua experiência, um ponto forte e o que procura.</span><span id="conta-resumo" class="num shrink-0"></span></p>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-exp">
+        <h2 id="t-exp" class="bloco-titulo">Experiência profissional</h2>
+        <p class="bloco-ajuda">Da mais recente para a mais antiga. Sem experiência ainda? Pode deixar vazio e caprichar em cursos e atividades.</p>
+        <ol class="itens" data-lista="experiencias"></ol>
+        <button type="button" class="botao pressionavel adicionar" data-adicionar="experiencias">+ Adicionar experiência</button>
+
+        <details class="ideias mt-5" id="ideias">
+          <summary>Sem ideias? Verbos e exemplos por área</summary>
+          <div class="pt-4">
+            <label class="campo-label" for="area">Área</label>
+            <select id="area" class="campo seletor">
+              {areas.map((a) => <option value={a.id}>{a.nome}</option>)}
+            </select>
+            <p class="campo-ajuda mt-3">Toque num verbo para começar uma nova linha na última realização que você editou.</p>
+            <div id="verbos" class="fichas mt-2"></div>
+            <p class="mt-4 text-sm text-grafite">Exemplo: <span id="exemplo-area" class="italic"></span></p>
+          </div>
+        </details>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-form">
+        <h2 id="t-form" class="bloco-titulo">Formação</h2>
+        <ol class="itens" data-lista="formacao"></ol>
+        <button type="button" class="botao pressionavel adicionar" data-adicionar="formacao">+ Adicionar formação</button>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-cursos">
+        <h2 id="t-cursos" class="bloco-titulo">Cursos e certificações</h2>
+        <ol class="itens" data-lista="cursos"></ol>
+        <button type="button" class="botao pressionavel adicionar" data-adicionar="cursos">+ Adicionar curso</button>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-hab">
+        <h2 id="t-hab" class="bloco-titulo">Habilidades</h2>
+        <Campo rotulo="Separe por vírgula" campo="habilidades" tipo="area" linhas={3} dica="Excel avançado, Atendimento ao cliente, SAP" />
+        <p class="campo-ajuda">Sugestões para <span id="area-hab"></span> (toque para adicionar):</p>
+        <div id="sugestoes-hab" class="fichas mt-2"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-idiomas">
+        <h2 id="t-idiomas" class="bloco-titulo">Idiomas</h2>
+        <ol class="itens" data-lista="idiomas"></ol>
+        <button type="button" class="botao pressionavel adicionar" data-adicionar="idiomas">+ Adicionar idioma</button>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-adic">
+        <h2 id="t-adic" class="bloco-titulo">Informações adicionais</h2>
+        <Campo rotulo="Uma informação por linha (opcional)" campo="adicionais" tipo="area" linhas={3} dica={'Disponibilidade para viagens\nCNH categoria B'} ajuda="Voluntariado, disponibilidade de horário, CNH, prêmios." />
+      </section>
+    </form>
+
+    <section id="painel-revisao" class="mt-5" role="tabpanel" aria-labelledby="aba-revisao" hidden>
+      <div class="bloco">
+        <p class="text-sm text-grafite">Nota do seu currículo</p>
+        <p class="mt-1 font-serif text-[3rem] font-semibold leading-none"><span id="nota" class="destaque num">0</span><span class="text-[1.25rem] text-cinza"> / 100</span></p>
+        <p class="campo-ajuda mt-3">A nota segue o que recrutadores e sistemas de triagem olham primeiro. Ela é um guia, não uma garantia.</p>
+        <ul id="lista-revisao" class="mt-6 border-t border-linha"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Coluna da prévia -->
+  <div id="previa" class="previa min-w-0" aria-label="Prévia do currículo">
+    <div class="previa-interna">
+      <div class="previa-barra">
+        <div class="flex items-center justify-between gap-3 lg:hidden">
+          <p class="font-medium">Prévia</p>
+          <button type="button" class="botao pressionavel" id="fechar-previa">Voltar a editar</button>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-[1fr_auto]">
+          <div>
+            <p class="campo-label">Modelo</p>
+            <div class="segmentos grid-cols-4" id="escolha-modelo">
+              {modelos.map((m) => (
+                <label title={m.descricao}><input type="radio" name="modelo" value={m.id} />{m.nome}</label>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p class="campo-label">Idioma dos títulos</p>
+            <div class="segmentos grid-cols-2" id="escolha-idioma">
+              <label><input type="radio" name="idioma" value="pt" />PT</label>
+              <label><input type="radio" name="idioma" value="en" />EN</label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+          <fieldset class="flex items-center gap-2" id="escolha-cor">
+            <legend class="sr-only">Cor</legend>
+            {cores.map((c) => (
+              <label class="amostra" title={c.nome} style={`--amostra:${c.hex}`}>
+                <input type="radio" name="cor" value={c.id} />
+                <span class="sr-only">{c.nome}</span>
+              </label>
+            ))}
+          </fieldset>
+          <button type="button" id="baixar" class="botao botao-principal pressionavel h-11 px-5">
+            <svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0l-3.2-3.2M8 10l3.2-3.2M2.5 13.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Baixar PDF
+          </button>
+        </div>
+        <p id="aviso-idioma" class="campo-ajuda mt-3" hidden>Só os títulos das seções e as datas mudam para inglês. O texto que você escreveu continua como está.</p>
+      </div>
+
+      <div class="mesa">
+        <p id="info-paginas" class="mb-3 text-[0.8125rem] text-cinza" aria-live="polite">Carregando a prévia…</p>
+        <div id="paginas" class="paginas"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra fixa no celular -->
+  <div class="barra-celular lg:hidden">
+    <button type="button" class="botao pressionavel flex-1" id="abrir-previa">Ver prévia</button>
+    <button type="button" class="botao botao-principal pressionavel flex-1" id="baixar-celular">Baixar PDF</button>
+  </div>
+</div>
+
+<!-- Modelos dos itens repetidos -->
+<template id="tpl-experiencias">
+  <li class="item">
+    <div class="item-topo">
+      <p class="item-nome" data-resumo></p>
+      <div class="item-acoes">
+        <button type="button" data-mover="-1" aria-label="Mover para cima">↑</button>
+        <button type="button" data-mover="1" aria-label="Mover para baixo">↓</button>
+        <button type="button" data-remover aria-label="Remover">Remover</button>
+      </div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <Campo rotulo="Cargo" campo="cargo" />
+      <Campo rotulo="Empresa" campo="empresa" />
+      <Campo class="sm:col-span-2" rotulo="Cidade (opcional)" campo="cidade" />
+      <MesAno rotulo="Início" campo="inicio" />
+      <MesAno rotulo="Fim" campo="fim" />
+      <label class="marcar sm:col-start-2"><input type="checkbox" data-campo="atual" /> Trabalho aqui atualmente</label>
+      <Campo class="sm:col-span-2" rotulo="Realizações, uma por linha" campo="descricao" tipo="area" linhas={4}
+        dica={'Reduzi em 20% o tempo de atendimento ao reorganizar a fila\nTreinei 5 novos colegas no sistema de vendas'} />
+    </div>
+  </li>
+</template>
+
+<template id="tpl-formacao">
+  <li class="item">
+    <div class="item-topo">
+      <p class="item-nome" data-resumo></p>
+      <div class="item-acoes">
+        <button type="button" data-mover="-1" aria-label="Mover para cima">↑</button>
+        <button type="button" data-mover="1" aria-label="Mover para baixo">↓</button>
+        <button type="button" data-remover aria-label="Remover">Remover</button>
+      </div>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <Campo class="sm:col-span-2" rotulo="Curso" campo="curso" dica="Ex.: Ensino médio completo, Técnico em Enfermagem" />
+      <Campo class="sm:col-span-2" rotulo="Instituição" campo="instituicao" />
+      <MesAno rotulo="Início" campo="inicio" />
+      <MesAno rotulo="Conclusão" campo="fim" />
+      <label class="marcar sm:col-start-2"><input type="checkbox" data-campo="atual" /> Cursando</label>
+      <Campo class="sm:col-span-2" rotulo="Destaques (opcional, um por linha)" campo="descricao" tipo="area" linhas={2} />
+    </div>
+  </li>
+</template>
+
+<template id="tpl-cursos">
+  <li class="item item-linha">
+    <div class="grid flex-1 gap-3 sm:grid-cols-[1.6fr_1.3fr_5rem]">
+      <Campo rotulo="Curso" campo="nome" />
+      <Campo rotulo="Instituição" campo="instituicao" />
+      <Campo rotulo="Ano" campo="ano" />
+    </div>
+    <button type="button" class="remover-x" data-remover aria-label="Remover curso">×</button>
+  </li>
+</template>
+
+<template id="tpl-idiomas">
+  <li class="item item-linha">
+    <div class="grid flex-1 gap-3 grid-cols-[1fr_1fr]">
+      <Campo rotulo="Idioma" campo="idioma" dica="Inglês" />
+      <div>
+        <label class="campo-label">Nível
+          <select class="campo seletor mt-1.5" data-campo="nivel">
+            <option value="basico">Básico</option>
+            <option value="intermediario">Intermediário</option>
+            <option value="avancado">Avançado</option>
+            <option value="fluente">Fluente</option>
+            <option value="nativo">Nativo</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <button type="button" class="remover-x" data-remover aria-label="Remover idioma">×</button>
+  </li>
+</template>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+
+<script>
+  import '../scripts/editor';
+</script>

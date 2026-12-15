@@ -1,5 +1,7 @@
 # Canivetin Ferramentas
 
+> O gerador de currículo (curriculo.canivetin.com.br) é outro app, na pasta [`curriculo/`](curriculo/README.md).
+
 Calculadoras e ferramentas de PDF e imagem, grátis e sem cadastro, em [ferramentas.canivetin.com.br](https://ferramentas.canivetin.com.br). Tudo é calculado no navegador.
 
 ## Ferramentas

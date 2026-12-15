@@ -1,0 +1,122 @@
+---
+/**
+ * Página de guia ou modelo: trilha, título, chamada para o gerador
+ * (com a imagem do exemplo, quando houver), texto, FAQ e outros guias.
+ */
+import Base from './Base.astro';
+import Faq from '../components/Faq.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { guias } from '../data/paginas';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  h1: string;
+  lead: string;
+  faq: { pergunta: string; resposta: string }[];
+  /** Id do exemplo em src/lib/exemplos.ts, carregado pelo botão. */
+  exemplo?: string;
+  rotuloExemplo?: string;
+}
+
+const { slug, title, description, h1, lead, faq, exemplo, rotuloExemplo = 'Usar este modelo no gerador' } = Astro.props;
+const atual = guias.find((g) => g.slug === slug)!;
+const outros = guias.filter((g) => g.slug !== slug);
+const site = 'https://curriculo.canivetin.com.br';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: h1,
+    description,
+    inLanguage: 'pt-BR',
+    mainEntityOfPage: `${site}/${slug}`,
+    publisher: { '@type': 'Organization', name: 'Canivetin' },
+    ...(exemplo ? { image: `${site}/modelos/${exemplo}.png` } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: f.resposta.replace(/<[^>]+>/g, '') },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Gerador de currículo', item: site },
+      { '@type': 'ListItem', position: 2, name: atual.nome, item: `${site}/${slug}` },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} schema={schema}>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <nav aria-label="Trilha" class="pt-8 text-sm text-cinza">
+      <a href="/" class="hover:text-tinta">Gerador de currículo</a>
+      <span class="mx-1.5">/</span>
+      <span class="text-grafite">{atual.nome}</span>
+    </nav>
+
+    <div class={`mt-4 grid gap-10 ${exemplo ? 'lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16' : ''}`}>
+      <div class="min-w-0">
+        <header class="max-w-3xl">
+          <h1 class="text-[2rem] font-semibold leading-[1.1] sm:text-[2.625rem]">{h1}</h1>
+          <p class="mt-3 max-w-[60ch] text-lg text-grafite">{lead}</p>
+          <a href={exemplo ? `/?exemplo=${exemplo}` : '/'} class="botao botao-principal pressionavel mt-6 h-11 px-5">{exemplo ? rotuloExemplo : 'Abrir o gerador de currículo'}</a>
+          {exemplo && (
+            <a href={`/?exemplo=${exemplo}`} class="exemplo-capa mt-8 block max-w-[17rem] lg:hidden" aria-label={rotuloExemplo}>
+              <img src={`/modelos/${exemplo}.png`} width="840" height="1188" alt={`Exemplo de ${atual.nome.toLowerCase()}`} class="w-full rounded-[3px]" loading="lazy" />
+            </a>
+          )}
+        </header>
+
+        <AdSlot slot={`${slug}-topo`} class="mt-12 max-w-3xl" />
+
+        <article class="texto mt-12">
+          <slot />
+
+          <h2>Perguntas frequentes</h2>
+          <Faq itens={faq} />
+
+          <h2>Outros guias</h2>
+          <ul>
+            {outros.map((g) => <li><a href={`/${g.slug}`}>{g.nome}</a>: {g.resumo}</li>)}
+          </ul>
+        </article>
+      </div>
+
+      {exemplo && (
+        <aside class="hidden lg:block" aria-hidden="true">
+          <a href={`/?exemplo=${exemplo}`} class="exemplo-capa block lg:sticky lg:top-6" tabindex="-1">
+            <img src={`/modelos/${exemplo}.png`} width="840" height="1188" alt={`Exemplo de ${atual.nome.toLowerCase()}`} class="w-full rounded-[3px]" />
+            <span class="mt-3 block text-center text-sm text-grafite">Exemplo fictício. Toque para editar.</span>
+          </a>
+        </aside>
+      )}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .exemplo-capa img {
+    box-shadow: 0 1px 2px rgb(14 21 48 / 0.08), 0 12px 32px -10px rgb(14 21 48 / 0.22);
+    transition: transform 240ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .exemplo-capa:hover img {
+      transform: translateY(-3px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .exemplo-capa img {
+      transition: none;
+    }
+  }
+</style>
