@@ -1,0 +1,283 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import Painel from '../components/Painel.astro';
+import CampoMoeda from '../components/CampoMoeda.astro';
+import Segmentos from '../components/Segmentos.astro';
+import { ANO_TABELAS } from '../lib/tabelas-2026';
+
+const faq = [
+  {
+    pergunta: 'Quando a empresa tem que pagar as férias?',
+    resposta:
+      'Até 2 dias antes do início do descanso (art. 145 da CLT). O valor inclui o salário dos dias de férias, o terço constitucional e, se você pediu, o abono e a 1ª parcela do 13º.',
+  },
+  {
+    pergunta: 'Posso vender férias?',
+    resposta:
+      'Pode vender até um terço, ou seja, 10 dias de 30 (art. 143 da CLT). Você precisa pedir até 15 dias antes de completar o período aquisitivo. O abono e o terço sobre ele não têm desconto de INSS nem de imposto de renda.',
+  },
+  {
+    pergunta: 'Posso dividir as férias?',
+    resposta:
+      'Em até três períodos, se você concordar. Um deles precisa ter pelo menos 14 dias, e os outros pelo menos 5 dias cada (art. 134 da CLT).',
+  },
+  {
+    pergunta: 'Quando são pagas as parcelas do 13º?',
+    resposta:
+      'A 1ª parcela, de metade do valor e sem descontos, vai até 30 de novembro, ou junto com as férias se você pediu em janeiro. A 2ª parcela, com INSS e imposto de renda descontados, vai até 20 de dezembro.',
+  },
+  {
+    pergunta: 'Horas extras e comissões entram no 13º e nas férias?',
+    resposta:
+      'Entram pela média. Some o que recebeu de horas extras, comissões ou adicionais nos últimos meses, divida pelo número de meses e informe no campo de média de variáveis.',
+  },
+  {
+    pergunta: `O 13º tem a isenção de imposto até R$ 5.000 em ${ANO_TABELAS}?`,
+    resposta:
+      'Tem. A redução da Lei 15.270/2025 também vale para o 13º, que é tributado separado do salário. Como ele não pode usar o desconto simplificado, a base é o valor bruto menos o INSS e os dependentes.',
+  },
+];
+---
+
+<Ferramenta
+  slug="calculadora-ferias"
+  title={`Calculadora de férias e 13º salário ${ANO_TABELAS} | Canivetin`}
+  description={`Calcule o valor das suas férias com o terço, venda de 10 dias e adiantamento do 13º, e as duas parcelas do 13º salário. Tabelas de INSS e IR de ${ANO_TABELAS}.`}
+  h1="Calculadora de férias e 13º"
+  lead="Quanto entra na conta nas férias, com o terço e a venda de dias, e quanto vem em cada parcela do 13º salário."
+  nomeApp="Calculadora de férias e 13º salário"
+  faq={faq}
+>
+  <div slot="ferramenta">
+    <div class="segmentos mb-8 inline-grid w-full grid-cols-2 sm:w-auto sm:min-w-80" role="radiogroup" aria-label="O que calcular">
+      <label><input type="radio" name="modo" value="ferias" checked />Férias</label>
+      <label><input type="radio" name="modo" value="decimo" />13º salário</label>
+    </div>
+
+    <!-- Férias -->
+    <div id="modo-ferias" class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+      <form id="form-ferias" class="space-y-7" novalidate autocomplete="off">
+        <CampoMoeda id="f-salario" label="Salário bruto mensal" />
+        <Segmentos
+          nome="f-dias"
+          legenda="Dias de descanso"
+          opcoes={[{ valor: '30', rotulo: '30' }, { valor: '20', rotulo: '20' }, { valor: '15', rotulo: '15' }, { valor: '10', rotulo: '10' }]}
+        />
+        <div class="space-y-4">
+          <label class="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" name="f-vender" class="mt-1 size-4 accent-tinta" />
+            <span>
+              <span class="block text-sm font-medium">Vender 10 dias</span>
+              <span class="campo-ajuda !mt-0.5 block">O abono pecuniário. Só dá com até 20 dias de descanso.</span>
+            </span>
+          </label>
+          <label class="flex cursor-pointer items-start gap-3">
+            <input type="checkbox" name="f-adiantar" class="mt-1 size-4 accent-tinta" />
+            <span>
+              <span class="block text-sm font-medium">Adiantar a 1ª parcela do 13º</span>
+              <span class="campo-ajuda !mt-0.5 block">Metade do salário, junto com as férias.</span>
+            </span>
+          </label>
+        </div>
+        <details class="mais rounded-md border border-linha">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
+            Mais opções <span class="text-xs font-normal text-cinza">média de variáveis, dependentes</span>
+          </summary>
+          <div class="space-y-5 border-t border-linha px-4 pb-5 pt-4">
+            <CampoMoeda id="f-media" label="Média de horas extras e comissões" ajuda="Média mensal dos últimos 12 meses." />
+            <div>
+              <label for="f-dependentes" class="campo-label">Dependentes no imposto de renda</label>
+              <input id="f-dependentes" name="f-dependentes" type="number" min="0" max="20" value="0" class="campo num max-w-28" inputmode="numeric" />
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <Painel titulo="Suas férias" nota={`Tabelas de ${ANO_TABELAS}`} id="titulo-ferias">
+        <p class="text-sm text-grafite">Recebe antes de sair</p>
+        <p class="num mt-1 text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="f-liquido" aria-live="polite">R$ —</p>
+        <p id="f-vazio" class="mt-6 border-t border-dashed border-linha-forte pt-5 text-sm text-grafite">Digite o salário pra ver o valor das férias.</p>
+        <table class="mt-6 w-full text-sm" id="f-tabela" hidden>
+          <caption class="sr-only">Valores das férias</caption>
+          <tbody id="f-linhas"></tbody>
+        </table>
+      </Painel>
+    </div>
+
+    <!-- 13º -->
+    <div id="modo-decimo" class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12" hidden>
+      <form id="form-decimo" class="space-y-7" novalidate autocomplete="off">
+        <CampoMoeda id="d-salario" label="Salário bruto mensal" />
+        <div>
+          <label for="d-meses" class="campo-label">Meses trabalhados no ano</label>
+          <input id="d-meses" name="d-meses" type="number" min="1" max="12" value="12" class="campo num max-w-28" inputmode="numeric" />
+          <p class="campo-ajuda">Conte os meses em que trabalhou 15 dias ou mais.</p>
+        </div>
+        <details class="mais rounded-md border border-linha">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
+            Mais opções <span class="text-xs font-normal text-cinza">média de variáveis, dependentes</span>
+          </summary>
+          <div class="space-y-5 border-t border-linha px-4 pb-5 pt-4">
+            <CampoMoeda id="d-media" label="Média de horas extras e comissões" ajuda="Média mensal do ano." />
+            <div>
+              <label for="d-dependentes" class="campo-label">Dependentes no imposto de renda</label>
+              <input id="d-dependentes" name="d-dependentes" type="number" min="0" max="20" value="0" class="campo num max-w-28" inputmode="numeric" />
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <Painel titulo="Seu 13º salário" nota={`Tabelas de ${ANO_TABELAS}`} id="titulo-decimo">
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <p class="text-sm text-grafite">1ª parcela</p>
+            <p class="num mt-1 text-[1.75rem] font-medium leading-none tracking-[-0.03em] sm:text-[2.25rem]" id="d-p1" aria-live="polite">R$ —</p>
+            <p class="mt-1.5 text-xs text-cinza">até 30 de novembro</p>
+          </div>
+          <div>
+            <p class="text-sm text-grafite">2ª parcela</p>
+            <p class="num mt-1 text-[1.75rem] font-medium leading-none tracking-[-0.03em] sm:text-[2.25rem]" id="d-p2" aria-live="polite">R$ —</p>
+            <p class="mt-1.5 text-xs text-cinza">até 20 de dezembro</p>
+          </div>
+        </div>
+        <p id="d-vazio" class="mt-6 border-t border-dashed border-linha-forte pt-5 text-sm text-grafite">Digite o salário pra ver as duas parcelas.</p>
+        <table class="mt-6 w-full text-sm" id="d-tabela" hidden>
+          <caption class="sr-only">Cálculo do 13º</caption>
+          <tbody id="d-linhas"></tbody>
+        </table>
+      </Painel>
+    </div>
+  </div>
+
+  <h2>Como as férias são calculadas</h2>
+  <p>
+    Nas férias você recebe adiantado o salário dos dias de descanso, mais um terço desse valor (o terço constitucional). Se tirar 30 dias com salário de R$ 3.000, são R$ 3.000 de férias e R$ 1.000 de terço.
+  </p>
+  <p>
+    Sobre esses R$ 4.000 há desconto de INSS (R$ 368,60) e, se passar da faixa de isenção, imposto de renda. Nesse exemplo não há imposto, e o líquido fica em <strong>R$ 3.631,40</strong>. Lembre que esse dinheiro cobre o mês das férias: no fim do mês não vem salário de novo.
+  </p>
+
+  <h3>Vendendo 10 dias</h3>
+  <p>
+    Quem vende 10 dias tira 20 de descanso e recebe os 10 restantes em dinheiro, também com o terço. É o abono pecuniário, livre de INSS e imposto de renda. Com salário de R$ 3.000: R$ 2.000 de férias, R$ 666,67 de terço, R$ 1.000 de abono e R$ 333,33 de terço do abono.
+  </p>
+
+  <h2>Como o 13º é calculado</h2>
+  <p>
+    O 13º vale um salário inteiro pra quem trabalhou o ano todo, ou 1/12 do salário por mês trabalhado. Ele é pago em duas vezes: a 1ª parcela é metade do valor bruto, sem descontos. A 2ª parcela é a outra metade, já com todo o INSS e o imposto de renda descontados, por isso ela vem menor.
+  </p>
+  <p>
+    Com salário de R$ 6.000: a 1ª parcela é de R$ 3.000. Na 2ª, saem R$ 641,51 de INSS e R$ 385,10 de imposto (já com a redução da Lei 15.270), e sobram <strong>R$ 1.973,39</strong>.
+  </p>
+</Ferramenta>
+
+<style>
+  .mais summary::-webkit-details-marker { display: none; }
+</style>
+
+<script>
+  import { calcularDecimo, calcularFerias } from '../lib/ferias';
+  import { $, brl, lerMoeda, ligarCamposMoeda, linhaValor } from '../lib/ui';
+
+  const formF = $<HTMLFormElement>('form-ferias');
+  const formD = $<HTMLFormElement>('form-decimo');
+  const inteiro = (v: FormDataEntryValue | null) => Math.max(0, Math.floor(Number(v)) || 0);
+
+  function mostrarModo(modo: string) {
+    $('modo-ferias').hidden = modo !== 'ferias';
+    $('modo-decimo').hidden = modo !== 'decimo';
+  }
+  document.querySelectorAll<HTMLInputElement>('input[name="modo"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      mostrarModo(r.value);
+      history.replaceState(null, '', r.value === 'decimo' ? '#13' : location.pathname);
+    }),
+  );
+  if (location.hash === '#13') {
+    (document.querySelector('input[name="modo"][value="decimo"]') as HTMLInputElement).checked = true;
+    mostrarModo('decimo');
+  }
+
+  function vazioOuErro(prefixo: string, msg: string | null) {
+    $(`${prefixo}-vazio`).hidden = msg === null;
+    $(`${prefixo}-tabela`).hidden = msg !== null;
+    if (msg !== null) $(`${prefixo}-vazio`).textContent = msg;
+  }
+
+  function calcularF() {
+    const d = new FormData(formF);
+    const salario = lerMoeda(String(d.get('f-salario') ?? '')) ?? 0;
+    if (!salario) {
+      $('f-liquido').textContent = 'R$ —';
+      return vazioOuErro('f', 'Digite o salário pra ver o valor das férias.');
+    }
+    const r = calcularFerias({
+      salario,
+      mediaVariaveis: lerMoeda(String(d.get('f-media') ?? '')) ?? 0,
+      dias: Number(d.get('f-dias')),
+      venderDias: d.get('f-vender') === 'on',
+      adiantar13: d.get('f-adiantar') === 'on',
+      dependentes: inteiro(d.get('f-dependentes')),
+    });
+    if ('erro' in r) {
+      $('f-liquido').textContent = 'R$ —';
+      return vazioOuErro('f', r.erro);
+    }
+    vazioOuErro('f', null);
+    $('f-liquido').textContent = brl.format(r.liquido);
+    const linhas = [
+      linhaValor('Férias', brl.format(r.ferias), { detalhe: `${r.dias} dias` }),
+      linhaValor('1/3 de férias', brl.format(r.terco), { detalhe: 'terço constitucional' }),
+    ];
+    if (r.abono) {
+      linhas.push(linhaValor('Abono pecuniário', brl.format(r.abono), { detalhe: '10 dias vendidos, sem descontos' }));
+      linhas.push(linhaValor('1/3 do abono', brl.format(r.tercoAbono)));
+    }
+    if (r.adiantamento13) linhas.push(linhaValor('1ª parcela do 13º', brl.format(r.adiantamento13), { detalhe: 'sem descontos' }));
+    linhas.push(linhaValor('INSS', brl.format(r.inss), { negativo: true, detalhe: 'sobre férias e terço' }));
+    linhas.push(linhaValor('Imposto de renda', brl.format(r.irrf), { negativo: r.irrf > 0, detalhe: r.irrf ? 'sobre férias e terço' : 'isento' }));
+    linhas.push(linhaValor('Total bruto', brl.format(r.bruto), { forte: true }));
+    $('f-linhas').replaceChildren(...linhas);
+  }
+
+  function calcularD() {
+    const d = new FormData(formD);
+    const salario = lerMoeda(String(d.get('d-salario') ?? '')) ?? 0;
+    const limpar = () => {
+      $('d-p1').textContent = 'R$ —';
+      $('d-p2').textContent = 'R$ —';
+    };
+    if (!salario) {
+      limpar();
+      return vazioOuErro('d', 'Digite o salário pra ver as duas parcelas.');
+    }
+    const r = calcularDecimo({
+      salario,
+      mediaVariaveis: lerMoeda(String(d.get('d-media') ?? '')) ?? 0,
+      meses: Number(d.get('d-meses')),
+      dependentes: inteiro(d.get('d-dependentes')),
+    });
+    if ('erro' in r) {
+      limpar();
+      return vazioOuErro('d', r.erro);
+    }
+    vazioOuErro('d', null);
+    $('d-p1').textContent = brl.format(r.primeiraParcela);
+    $('d-p2').textContent = brl.format(r.segundaParcela);
+    $('d-linhas').replaceChildren(
+      linhaValor('13º bruto', brl.format(r.bruto), { detalhe: `${r.meses}/12 avos` }),
+      linhaValor('1ª parcela', brl.format(r.primeiraParcela), { negativo: true, detalhe: 'já paga, sai da 2ª' }),
+      linhaValor('INSS', brl.format(r.inss), { negativo: true }),
+      linhaValor('Imposto de renda', brl.format(r.irrf), { negativo: r.irrf > 0, detalhe: r.irrf ? 'tributação exclusiva' : 'isento' }),
+      linhaValor('2ª parcela', brl.format(r.segundaParcela), { forte: true }),
+      linhaValor('Total líquido do 13º', brl.format(r.liquidoTotal), { forte: true }),
+    );
+  }
+
+  formF.addEventListener('input', calcularF);
+  formD.addEventListener('input', calcularD);
+  for (const f of [formF, formD]) f.addEventListener('submit', (e) => e.preventDefault());
+  ligarCamposMoeda();
+  calcularF();
+  calcularD();
+</script>

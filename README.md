@@ -4,7 +4,11 @@ Calculadoras grátis e sem cadastro em [ferramentas.canivetin.com.br](https://fe
 
 ## Ferramentas
 
-- Calculadora de rescisão CLT (aviso prévio proporcional, férias, 13º, FGTS, INSS e IRRF de 2026)
+- Rescisão CLT (aviso prévio proporcional, férias, 13º, FGTS, INSS e IRRF de 2026)
+- Salário líquido
+- Férias e 13º salário
+- Gerador de QR Code Pix (BR Code estático, validado com o exemplo do manual do Banco Central)
+- Preço de freela (valor da hora com MEI ou Simples)
 
 ## Rodando
 
@@ -29,11 +33,10 @@ O site é estático: a VM só precisa do Node 22 pra gerar o build e de um servi
 
 1. Primeira vez:
    ```bash
-   sudo git clone https://github.com/eduardoluiz7/canivetin /srv/canivetin
-   sudo chown -R $USER /srv/canivetin
-   cd /srv/canivetin && ./deploy/atualizar.sh
+   git clone https://github.com/eduardoluiz7/canivetin ~/apps/canivetin
+   cd ~/apps/canivetin && ./deploy/atualizar.sh
    ```
 2. Copie o trecho de `deploy/Caddyfile` pro Caddyfile da VM e rode `sudo systemctl reload caddy` (ou use `deploy/nginx.conf` se a VM usa Nginx).
 3. No DNS do canivetin.com.br, crie um registro `A` de `ferramentas` apontando pro IP da VM.
 
-Pra atualizar depois: `cd /srv/canivetin && ./deploy/atualizar.sh`. O Caddy já serve o build novo, sem reiniciar nada.
+Pra atualizar depois: `cd ~/apps/canivetin && ./deploy/atualizar.sh`. O Caddy já serve o build novo, sem reiniciar nada.

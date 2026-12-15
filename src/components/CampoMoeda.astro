@@ -1,0 +1,12 @@
+---
+interface Props { id: string; label: string; ajuda?: string; placeholder?: string; valor?: string }
+const { id, label, ajuda, placeholder = '0,00', valor } = Astro.props;
+---
+<div>
+  <label for={id} class="campo-label">{label}</label>
+  <div class="relative">
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cinza">R$</span>
+    <input id={id} name={id} class="campo num pl-10" inputmode="decimal" placeholder={placeholder} value={valor} data-moeda aria-describedby={ajuda ? `${id}-ajuda` : undefined} />
+  </div>
+  {ajuda && <p id={`${id}-ajuda`} class="campo-ajuda">{ajuda}</p>}
+</div>

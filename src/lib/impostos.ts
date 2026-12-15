@@ -44,14 +44,36 @@ export interface OpcoesIRRF {
   permitirSimplificado: boolean;
 }
 
-/** IRRF mensal: usa a dedução mais vantajosa e depois aplica a redução. */
-export function calcularIRRF(rendimentoBruto: number, opcoes: OpcoesIRRF): number {
-  if (rendimentoBruto <= 0) return 0;
+export interface DetalheIRRF {
+  base: number;
+  deducao: number;
+  usouSimplificado: boolean;
+  aliquota: number;
+  impostoTabela: number;
+  reducao: number;
+  imposto: number;
+}
+
+/** IRRF mensal: usa a dedução mais vantajosa e depois aplica a redução da Lei 15.270. */
+export function detalharIRRF(rendimentoBruto: number, opcoes: OpcoesIRRF): DetalheIRRF {
   const deducoesLegais = opcoes.inss + opcoes.dependentes * IRRF_DEDUCAO_DEPENDENTE;
-  const deducao = opcoes.permitirSimplificado
-    ? Math.max(deducoesLegais, IRRF_DESCONTO_SIMPLIFICADO)
-    : deducoesLegais;
-  const imposto = impostoTabela(rendimentoBruto - deducao);
-  const reducao = Math.min(imposto, reducaoLei15270(rendimentoBruto));
-  return arred(Math.max(0, imposto - reducao));
+  const usouSimplificado = opcoes.permitirSimplificado && IRRF_DESCONTO_SIMPLIFICADO > deducoesLegais;
+  const deducao = usouSimplificado ? IRRF_DESCONTO_SIMPLIFICADO : deducoesLegais;
+  const base = Math.max(0, rendimentoBruto - deducao);
+  const faixa = IRRF_FAIXAS.find((f) => base <= f.ate)!;
+  const tabela = rendimentoBruto > 0 ? impostoTabela(base) : 0;
+  const reducao = Math.min(tabela, reducaoLei15270(rendimentoBruto));
+  return {
+    base: arred(base),
+    deducao: arred(deducao),
+    usouSimplificado,
+    aliquota: faixa.aliquota,
+    impostoTabela: arred(tabela),
+    reducao: arred(reducao),
+    imposto: arred(Math.max(0, tabela - reducao)),
+  };
+}
+
+export function calcularIRRF(rendimentoBruto: number, opcoes: OpcoesIRRF): number {
+  return detalharIRRF(rendimentoBruto, opcoes).imposto;
 }

@@ -1,0 +1,241 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import Painel from '../components/Painel.astro';
+import CampoMoeda from '../components/CampoMoeda.astro';
+import Segmentos from '../components/Segmentos.astro';
+import { DAS_MEI_SERVICOS, ANO_TABELAS } from '../lib/tabelas-2026';
+
+const das = DAS_MEI_SERVICOS.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+
+const faq = [
+  {
+    pergunta: 'Por que não dividir o salário que eu quero por 160 horas?',
+    resposta:
+      'Porque nem toda hora de trabalho é paga. Responder e-mail, fazer orçamento, emitir nota, estudar e procurar clientes tomam boa parte da semana. Além disso, freela não tem férias remuneradas, 13º nem FGTS, então esses meses parados precisam estar no preço.',
+  },
+  {
+    pergunta: 'Qual porcentagem de tempo não faturável usar?',
+    resposta:
+      'Entre 25% e 40% é comum pra quem trabalha sozinho. Quem tem clientes fixos e projetos longos fica mais perto de 20%. Quem pega muitos projetos pequenos, com orçamento e reunião em cada um, passa fácil de 40%.',
+  },
+  {
+    pergunta: `Quanto o MEI paga de imposto em ${ANO_TABELAS}?`,
+    resposta: `O MEI de serviços paga um valor fixo por mês, o DAS, de cerca de R$ ${das} em ${ANO_TABELAS} (5% do salário mínimo mais R$ 5 de ISS). O limite de faturamento é de R$ 81 mil por ano. Passou disso, é preciso migrar pra microempresa.`,
+  },
+  {
+    pergunta: 'E se eu estiver no Simples Nacional?',
+    resposta:
+      'Pra muitas atividades de serviço, a alíquota inicial do Simples (Anexo III) é de 6% sobre o faturamento. Algumas profissões caem no Anexo V, que começa em 15,5%, mas pode cair pro III com o fator R. Confirme o seu caso com um contador e use a opção de outra alíquota.',
+  },
+  {
+    pergunta: 'Cobrar por hora ou por projeto?',
+    resposta:
+      'Use o valor da hora pra estimar, mas apresente ao cliente o preço do projeto. Assim, se você trabalhar mais rápido, o ganho fica com você. Some sempre uma folga de 20% a 30% nas horas estimadas, porque projeto quase nunca termina no prazo previsto.',
+  },
+];
+---
+
+<Ferramenta
+  slug="preco-freelancer"
+  title="Quanto cobrar como freelancer: calculadora de valor da hora | Canivetin"
+  description="Descubra quanto cobrar por hora, por dia e por projeto como freelancer, com impostos do MEI ou do Simples, custos e tempo não faturável. Grátis e sem cadastro."
+  h1="Quanto cobrar como freela"
+  lead="Calcule o valor mínimo da sua hora a partir do quanto você quer ganhar, dos seus custos e do tempo que não vira cobrança."
+  nomeApp="Calculadora de preço para freelancers"
+  faq={faq}
+>
+  <div slot="ferramenta" class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+    <form id="form" class="space-y-7" novalidate autocomplete="off">
+      <CampoMoeda id="renda" label="Quanto você quer ganhar por mês" ajuda="O que sobra pra você, depois de impostos e custos." />
+      <CampoMoeda id="custos" label="Custos fixos por mês" ajuda="Softwares, internet, equipamento, contador, coworking." />
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="horas" class="campo-label">Horas por dia</label>
+          <input id="horas" name="horas" type="number" min="1" max="16" step="0.5" value="8" class="campo num" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="dias" class="campo-label">Dias por semana</label>
+          <input id="dias" name="dias" type="number" min="1" max="7" value="5" class="campo num" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="folga" class="campo-label">Semanas de folga no ano</label>
+          <input id="folga" name="folga" type="number" min="0" max="40" value="6" class="campo num" inputmode="numeric" />
+          <p class="campo-ajuda">Férias, feriados e dias doente.</p>
+        </div>
+        <div>
+          <label for="naofat" class="campo-label">Tempo não faturável</label>
+          <div class="relative">
+            <input id="naofat" name="naofat" type="number" min="0" max="90" value="30" class="campo num pr-8" inputmode="numeric" />
+            <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-cinza">%</span>
+          </div>
+          <p class="campo-ajuda">Orçamentos, e-mails, prospecção.</p>
+        </div>
+      </div>
+
+      <Segmentos
+        nome="regime"
+        legenda="Como você emite nota"
+        opcoes={[{ valor: 'mei', rotulo: 'MEI' }, { valor: 'simples', rotulo: 'Simples 6%' }, { valor: 'outro', rotulo: 'Outra alíquota' }]}
+        ajuda={`No MEI, o imposto é o DAS fixo de R$ ${das} por mês.`}
+      />
+      <div id="grupo-aliquota" hidden>
+        <label for="aliquota" class="campo-label">Alíquota sobre o faturamento</label>
+        <div class="relative max-w-36">
+          <input id="aliquota" name="aliquota" type="number" min="0" max="60" step="0.5" value="15.5" class="campo num pr-8" inputmode="decimal" />
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-cinza">%</span>
+        </div>
+      </div>
+
+      <details class="mais rounded-md border border-linha">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
+          Mais opções <span class="text-xs font-normal text-cinza">reserva, preço de um projeto</span>
+        </summary>
+        <div class="space-y-5 border-t border-linha px-4 pb-5 pt-4">
+          <div>
+            <label for="reserva" class="campo-label">Reserva pra meses fracos</label>
+            <div class="relative max-w-36">
+              <input id="reserva" name="reserva" type="number" min="0" max="100" value="10" class="campo num pr-8" inputmode="numeric" />
+              <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-cinza">%</span>
+            </div>
+            <p class="campo-ajuda">Um extra sobre a renda, guardado pra quando faltar cliente.</p>
+          </div>
+          <div>
+            <label for="projeto" class="campo-label">Horas estimadas de um projeto</label>
+            <input id="projeto" name="projeto" type="number" min="0" step="1" class="campo num max-w-36" inputmode="numeric" placeholder="ex.: 40" />
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <Painel titulo="Seu preço mínimo" nota={`Impostos de ${ANO_TABELAS}`}>
+      <p class="text-sm text-grafite">Cobre pelo menos</p>
+      <p class="mt-1 flex items-baseline gap-2">
+        <span class="num text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="hora" aria-live="polite">R$ —</span>
+        <span class="text-grafite">por hora</span>
+      </p>
+      <p id="vazio" class="mt-6 border-t border-dashed border-linha-forte pt-5 text-sm text-grafite">Diga quanto quer ganhar por mês pra ver o valor da hora.</p>
+      <div id="detalhes" hidden>
+        <div class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-linha bg-linha">
+          <div class="bg-folha px-4 py-3">
+            <p class="text-xs text-cinza">Por dia</p>
+            <p class="num mt-0.5 text-lg font-medium" id="dia"></p>
+          </div>
+          <div class="bg-folha px-4 py-3">
+            <p class="text-xs text-cinza" id="projeto-rotulo">Projeto</p>
+            <p class="num mt-0.5 text-lg font-medium" id="projeto-valor">—</p>
+          </div>
+        </div>
+        <table class="mt-6 w-full text-sm">
+          <caption class="sr-only">Composição do faturamento</caption>
+          <tbody id="linhas"></tbody>
+        </table>
+        <p class="mt-5 text-[0.8125rem] text-grafite" id="horas-info"></p>
+        <p class="mt-3 rounded-md bg-[#f6e3e0] px-3 py-2.5 text-[0.8125rem] text-vermelho-escuro" id="aviso-mei" hidden></p>
+      </div>
+    </Painel>
+  </div>
+
+  <h2>Como o valor da hora é calculado</h2>
+  <p>
+    A conta começa pelo fim: quanto você precisa faturar por mês pra, depois de pagar imposto e custos, sobrar a renda que quer. Depois, esse faturamento é dividido pelas horas que você realmente consegue cobrar.
+  </p>
+  <h3>1. As horas que viram dinheiro</h3>
+  <p>
+    Trabalhando 8 horas, 5 dias por semana, com 6 semanas de folga no ano, são 1.840 horas. Se 30% delas vão pra tarefas que ninguém paga, sobram 1.288 horas faturáveis, ou cerca de <strong>107 horas por mês</strong>. É bem menos que as 160 ou 176 horas de quem é CLT.
+  </p>
+  <h3>2. O faturamento necessário</h3>
+  <p>
+    Some a renda desejada, os custos fixos e uma reserva pra meses fracos. No MEI, acrescente o DAS. No Simples ou com outra alíquota, divida o total por (1 menos a alíquota), porque o imposto incide sobre o faturamento inteiro.
+  </p>
+  <h3>3. A hora</h3>
+  <p>
+    Querendo R$ 6.000 livres, com R$ 500 de custos, 10% de reserva e Simples a 6%, o faturamento precisa ser de R$ 7.553,19 por mês. Dividido por 107 horas, dá <strong>R$ 70,37 por hora</strong>. Esse é o piso: abaixo dele, você está pagando pra trabalhar.
+  </p>
+
+  <h2>Depois do piso</h2>
+  <p>
+    O valor calculado cobre a sua vida, mas não diz quanto o mercado paga. Pesquise o que outros profissionais da sua área cobram e quanto vale o resultado pro cliente. Se o mercado paga mais, cobre mais. Se paga menos que o seu piso, reveja custos, nicho ou a quantidade de horas não faturáveis antes de baixar o preço.
+  </p>
+</Ferramenta>
+
+<style>
+  .mais summary::-webkit-details-marker { display: none; }
+</style>
+
+<script>
+  import { calcularFreela, type Regime } from '../lib/freela';
+  import { $, brl, lerMoeda, ligarCamposMoeda, linhaValor } from '../lib/ui';
+
+  const form = $<HTMLFormElement>('form');
+  const num = (v: FormDataEntryValue | null, padrao = 0) => {
+    const n = Number(String(v ?? '').replace(',', '.'));
+    return Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : padrao;
+  };
+
+  function calcular() {
+    const d = new FormData(form);
+    const regime = d.get('regime') as Regime;
+    $('grupo-aliquota').hidden = regime !== 'outro';
+
+    const renda = lerMoeda(String(d.get('renda') ?? '')) ?? 0;
+    if (!renda) {
+      $('hora').textContent = 'R$ —';
+      $('vazio').hidden = false;
+      $('vazio').textContent = 'Diga quanto quer ganhar por mês pra ver o valor da hora.';
+      $('detalhes').hidden = true;
+      return;
+    }
+    const r = calcularFreela({
+      rendaDesejada: renda,
+      custosMensais: lerMoeda(String(d.get('custos') ?? '')) ?? 0,
+      horasPorDia: num(d.get('horas'), 8),
+      diasPorSemana: num(d.get('dias'), 5),
+      semanasDeFolga: num(d.get('folga'), 6),
+      percentualNaoFaturavel: num(d.get('naofat'), 30) / 100,
+      regime,
+      aliquota: regime === 'simples' ? 0.06 : num(d.get('aliquota'), 15.5) / 100,
+      reserva: num(d.get('reserva'), 10) / 100,
+    });
+    if ('erro' in r) {
+      $('hora').textContent = 'R$ —';
+      $('vazio').hidden = false;
+      $('vazio').textContent = r.erro;
+      $('detalhes').hidden = true;
+      return;
+    }
+    $('vazio').hidden = true;
+    $('detalhes').hidden = false;
+    $('hora').textContent = brl.format(r.valorHora);
+    $('dia').textContent = brl.format(r.valorDia);
+
+    const horasProjeto = num(d.get('projeto'));
+    $('projeto-rotulo').textContent = horasProjeto > 0 ? `Projeto de ${horasProjeto} h` : 'Projeto';
+    $('projeto-valor').textContent = horasProjeto > 0 ? brl.format(r.valorHora * horasProjeto) : 'informe as horas';
+    $('projeto-valor').classList.toggle('!text-sm', !(horasProjeto > 0));
+    $('projeto-valor').classList.toggle('!font-normal', !(horasProjeto > 0));
+    $('projeto-valor').classList.toggle('text-cinza', !(horasProjeto > 0));
+
+    const custos = lerMoeda(String(d.get('custos') ?? '')) ?? 0;
+    const linhas = [linhaValor('Sua renda', brl.format(renda))];
+    if (custos) linhas.push(linhaValor('Custos fixos', brl.format(custos)));
+    if (r.reservaMensal) linhas.push(linhaValor('Reserva', brl.format(r.reservaMensal)));
+    linhas.push(linhaValor(regime === 'mei' ? 'DAS do MEI' : 'Impostos', brl.format(r.impostoMensal)));
+    linhas.push(linhaValor('Faturamento por mês', brl.format(r.faturamentoMensal), { forte: true }));
+    $('linhas').replaceChildren(...linhas);
+
+    $('horas-info').textContent = `São cerca de ${r.horasFaturaveisMes.toLocaleString('pt-BR')} horas faturáveis por mês. Faturamento no ano: ${brl.format(r.faturamentoAnual)}.`;
+    $('aviso-mei').hidden = !r.passaLimiteMei;
+    $('aviso-mei').textContent = r.passaLimiteMei
+      ? `Esse faturamento passa do limite do MEI, de R$ 81 mil por ano. Vale conversar com um contador sobre o Simples.`
+      : '';
+  }
+
+  form.addEventListener('input', calcular);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  ligarCamposMoeda(form);
+  calcular();
+</script>

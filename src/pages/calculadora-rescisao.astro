@@ -1,8 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import Faq from '../components/Faq.astro';
-import AdSlot from '../components/AdSlot.astro';
-import { ferramentas } from '../data/ferramentas';
+import Ferramenta from '../layouts/Ferramenta.astro';
+import Painel from '../components/Painel.astro';
 import { ANO_TABELAS } from '../lib/tabelas-2026';
 
 const faq = [
@@ -45,60 +43,18 @@ const faq = [
   },
 ];
 
-const relacionadas = ferramentas.filter((f) => f.slug !== 'calculadora-rescisao');
-
-const url = 'https://ferramentas.canivetin.com.br/calculadora-rescisao';
-const schema = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Calculadora de rescisão CLT',
-    url,
-    applicationCategory: 'FinanceApplication',
-    operatingSystem: 'Qualquer navegador',
-    inLanguage: 'pt-BR',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.pergunta,
-      acceptedAnswer: { '@type': 'Answer', text: f.resposta.replace(/<[^>]+>/g, '') },
-    })),
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Ferramentas', item: 'https://ferramentas.canivetin.com.br' },
-      { '@type': 'ListItem', position: 2, name: 'Calculadora de rescisão', item: url },
-    ],
-  },
-];
 ---
 
-<Base
+<Ferramenta
+  slug="calculadora-rescisao"
   title={`Calculadora de rescisão CLT ${ANO_TABELAS}: quanto vou receber | Canivetin`}
   description={`Calcule sua rescisão com aviso prévio proporcional, férias, 13º, FGTS e multa de 40%. Com as tabelas de INSS e IR de ${ANO_TABELAS}. Grátis e sem cadastro.`}
-  schema={schema}
+  h1="Calculadora de rescisão"
+  lead={`Veja quanto você recebe ao sair da empresa: saldo de salário, aviso prévio, férias, 13º e o que sobra no FGTS. Com as tabelas de INSS e imposto de renda de ${ANO_TABELAS}.`}
+  nomeApp="Calculadora de rescisão CLT"
+  faq={faq}
 >
-  <div class="mx-auto max-w-6xl px-5 sm:px-8">
-    <nav aria-label="Trilha" class="pt-8 text-sm text-cinza">
-      <a href="/" class="hover:text-tinta">Ferramentas</a>
-      <span class="mx-1.5">/</span>
-      <span class="text-grafite">Rescisão CLT</span>
-    </nav>
-
-    <header class="mt-4 max-w-3xl">
-      <h1 class="text-[2rem] font-semibold leading-[1.1] sm:text-[2.625rem]">Calculadora de rescisão</h1>
-      <p class="mt-3 max-w-[60ch] text-lg text-grafite">
-        Veja quanto você recebe ao sair da empresa: saldo de salário, aviso prévio, férias, 13º e o que sobra no FGTS. Com as tabelas de INSS e imposto de renda de {ANO_TABELAS}.
-      </p>
-    </header>
-
-    <div class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+    <div slot="ferramenta" class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
       <!-- Formulário -->
       <form id="form-rescisao" class="space-y-7" novalidate autocomplete="off">
         <div>
@@ -123,7 +79,7 @@ const schema = [
 
         <fieldset>
           <legend class="campo-label">Como foi a saída?</legend>
-          <div class="segmentos grid-cols-2 [&>label:nth-child(3)]:border-l-0 [&>label:nth-child(n+3)]:border-t [&>label:nth-child(n+3)]:border-linha">
+          <div class="segmentos grid-cols-2">
             <label><input type="radio" name="motivo" value="sem-justa-causa" checked />Demissão sem justa causa</label>
             <label><input type="radio" name="motivo" value="pedido" />Pedido de demissão</label>
             <label><input type="radio" name="motivo" value="acordo" />Acordo com a empresa</label>
@@ -177,14 +133,7 @@ const schema = [
       </form>
 
       <!-- Resultado -->
-      <section aria-labelledby="titulo-resultado" class="lg:sticky lg:top-6">
-        <div class="rounded-lg border border-linha-forte bg-folha shadow-[0_1px_0_rgb(26_25_22/0.04),0_8px_24px_-12px_rgb(26_25_22/0.12)]">
-          <div class="flex items-baseline justify-between border-b border-linha px-5 py-4 sm:px-6">
-            <h2 id="titulo-resultado" class="text-sm font-medium">Resumo da rescisão</h2>
-            <p class="text-xs text-cinza">Tabelas de {ANO_TABELAS}</p>
-          </div>
-
-          <div class="px-5 pb-6 pt-5 sm:px-6">
+      <Painel titulo="Resumo da rescisão" nota={`Tabelas de ${ANO_TABELAS}`}>
             <p class="text-sm text-grafite">Você recebe da empresa</p>
             <p class="num mt-1 text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="total-liquido" aria-live="polite">R$ —</p>
 
@@ -221,15 +170,9 @@ const schema = [
 
               <ul class="mt-5 space-y-1.5 text-[0.8125rem] text-grafite" id="observacoes"></ul>
             </div>
-          </div>
-        </div>
-      </section>
+      </Painel>
     </div>
 
-    <AdSlot slot="rescisao-meio" class="mx-auto mt-16 max-w-3xl" />
-
-    <!-- Texto explicativo -->
-    <article class="texto mt-20">
       <h2>Como a rescisão é calculada</h2>
       <p>
         A rescisão junta tudo o que a empresa ainda te deve no dia em que o contrato acaba. Algumas verbas todo mundo recebe, outras dependem do motivo da saída. A calculadora soma cada uma, tira o INSS e o imposto de renda onde eles incidem, e mostra o FGTS separado, porque ele não sai do caixa da empresa direto pra sua mão.
@@ -300,21 +243,7 @@ const schema = [
         A empresa paga <strong>R$ 12.225,57</strong> líquidos. Se o saldo do FGTS for de R$ 10.000, o depósito do mês soma R$ 716 e a multa de 40% dá R$ 4.286,40, então dá pra sacar R$ 15.002,40.
       </p>
 
-      <h2>Perguntas frequentes</h2>
-      <Faq itens={faq} />
-
-      <h2>Outras ferramentas</h2>
-      <ul>
-        {relacionadas.map((f) => (
-          <li>
-            {f.pronta ? <a href={`/${f.slug}`}>{f.nome}</a> : <span>{f.nome} <span class="text-cinza">(em breve)</span></span>}
-            : {f.resumo}
-          </li>
-        ))}
-      </ul>
-    </article>
-  </div>
-</Base>
+</Ferramenta>
 
 <style>
   .mais summary::-webkit-details-marker { display: none; }

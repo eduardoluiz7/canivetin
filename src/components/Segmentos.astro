@@ -1,0 +1,21 @@
+---
+interface Props {
+  nome: string;
+  legenda: string;
+  opcoes: { valor: string; rotulo: string }[];
+  marcado?: string;
+  ajuda?: string;
+  colunas?: 2 | 3 | 4;
+}
+const { nome, legenda, opcoes, marcado = opcoes[0].valor, ajuda, colunas = opcoes.length as 2 | 3 | 4 } = Astro.props;
+const cols = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }[colunas];
+---
+<fieldset>
+  <legend class="campo-label">{legenda}</legend>
+  <div class={`segmentos ${cols}`}>
+    {opcoes.map((o) => (
+      <label><input type="radio" name={nome} value={o.valor} checked={o.valor === marcado} />{o.rotulo}</label>
+    ))}
+  </div>
+  {ajuda && <p class="campo-ajuda">{ajuda}</p>}
+</fieldset>

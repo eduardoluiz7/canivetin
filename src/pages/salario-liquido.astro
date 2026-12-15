@@ -1,0 +1,187 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import Painel from '../components/Painel.astro';
+import CampoMoeda from '../components/CampoMoeda.astro';
+import { ANO_TABELAS } from '../lib/tabelas-2026';
+
+const faq = [
+  {
+    pergunta: `Quem ganha até R$ 5.000 paga imposto de renda em ${ANO_TABELAS}?`,
+    resposta:
+      'Não. Desde janeiro de 2026, a Lei 15.270/2025 zera o imposto retido de quem tem rendimento tributável de até R$ 5.000 por mês. Entre R$ 5.000 e R$ 7.350 o imposto cai de forma gradual. Acima disso, vale a tabela normal.',
+  },
+  {
+    pergunta: 'O que é o desconto simplificado?',
+    resposta:
+      'É uma dedução fixa de R$ 607,20 que pode substituir o INSS e os dependentes no cálculo do imposto. A empresa deve usar o que for melhor pra você, e a calculadora faz essa escolha sozinha.',
+  },
+  {
+    pergunta: 'Por que o INSS não é uma porcentagem só?',
+    resposta:
+      'Porque ele é progressivo: cada alíquota vale só pra parte do salário que cai naquela faixa. Quem ganha R$ 3.000 paga 7,5% sobre os primeiros R$ 1.621, 9% sobre o pedaço seguinte, e assim por diante. Por isso a alíquota efetiva fica sempre abaixo da alíquota da última faixa.',
+  },
+  {
+    pergunta: 'Quanto é descontado de vale-transporte?',
+    resposta:
+      'Até 6% do salário base. Se o valor das passagens for menor que isso, a empresa desconta só o valor das passagens. A calculadora usa os 6%, que é o máximo.',
+  },
+  {
+    pergunta: 'Plano de saúde e pensão alimentícia entram no cálculo?',
+    resposta:
+      'Coparticipação, plano de saúde e outros descontos da empresa você pode somar no campo de outros descontos. A pensão alimentícia judicial também reduz a base do imposto de renda, mas esta calculadora ainda não faz esse ajuste.',
+  },
+];
+---
+
+<Ferramenta
+  slug="salario-liquido"
+  title={`Salário líquido ${ANO_TABELAS}: calcule o desconto de INSS e IR | Canivetin`}
+  description={`Calcule seu salário líquido com as tabelas de INSS e imposto de renda de ${ANO_TABELAS}, já com a isenção até R$ 5.000. Grátis e sem cadastro.`}
+  h1="Calculadora de salário líquido"
+  lead={`Do salário bruto ao que cai na conta: INSS, imposto de renda e outros descontos, com as tabelas de ${ANO_TABELAS} e a nova isenção até R$ 5.000.`}
+  nomeApp="Calculadora de salário líquido"
+  faq={faq}
+>
+  <div slot="ferramenta" class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+    <form id="form" class="space-y-7" novalidate autocomplete="off">
+      <CampoMoeda id="bruto" label="Salário bruto mensal" ajuda="O valor da carteira, antes dos descontos." />
+      <div>
+        <label for="dependentes" class="campo-label">Dependentes no imposto de renda</label>
+        <input id="dependentes" name="dependentes" type="number" min="0" max="20" step="1" value="0" class="campo num max-w-28" inputmode="numeric" />
+      </div>
+      <label class="flex cursor-pointer items-start gap-3">
+        <input type="checkbox" name="vt" class="mt-1 size-4 accent-tinta" />
+        <span>
+          <span class="block text-sm font-medium">Recebo vale-transporte</span>
+          <span class="campo-ajuda !mt-0.5 block">Desconta até 6% do salário.</span>
+        </span>
+      </label>
+      <CampoMoeda id="outros" label="Outros descontos" ajuda="Plano de saúde, refeição, empréstimo consignado. Opcional." />
+    </form>
+
+    <Painel titulo="Seu salário" nota={`Tabelas de ${ANO_TABELAS}`}>
+      <p class="text-sm text-grafite">Cai na conta</p>
+      <p class="num mt-1 text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="liquido" aria-live="polite">R$ —</p>
+      <p id="vazio" class="mt-6 border-t border-dashed border-linha-forte pt-5 text-sm text-grafite">Digite o salário bruto pra ver os descontos.</p>
+      <div id="detalhes" hidden>
+        <table class="mt-6 w-full text-sm">
+          <caption class="sr-only">Descontos do salário</caption>
+          <tbody id="linhas"></tbody>
+        </table>
+        <div class="mt-6 rounded-md bg-papel px-4 py-4">
+          <h3 class="text-sm font-medium">Como saiu o imposto de renda</h3>
+          <dl class="mt-3 space-y-1.5 text-sm text-grafite" id="linhas-ir"></dl>
+        </div>
+        <p class="mt-5 text-[0.8125rem] text-grafite" id="efetiva"></p>
+      </div>
+    </Painel>
+  </div>
+
+  <h2>Como o salário líquido é calculado</h2>
+  <p>
+    O líquido é o bruto menos os descontos obrigatórios (INSS e imposto de renda) e os que você autorizou, como vale-transporte e plano de saúde. A ordem importa: primeiro sai o INSS, e só depois o imposto de renda, que é calculado sobre o que sobrou.
+  </p>
+
+  <h3>INSS {ANO_TABELAS}</h3>
+  <p>A contribuição é progressiva. Cada alíquota vale só pra fatia do salário dentro da faixa:</p>
+  <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <table class="my-5 w-full min-w-[24rem] text-sm">
+      <thead><tr class="border-b border-tinta text-left"><th class="py-2 pr-4 font-medium text-tinta">Faixa de salário</th><th class="py-2 font-medium text-tinta">Alíquota</th></tr></thead>
+      <tbody class="num [&>tr]:border-b [&>tr]:border-linha [&_td]:py-2 [&_td]:pr-4">
+        <tr><td>Até R$ 1.621,00</td><td>7,5%</td></tr>
+        <tr><td>De R$ 1.621,01 a R$ 2.902,84</td><td>9%</td></tr>
+        <tr><td>De R$ 2.902,85 a R$ 4.354,27</td><td>12%</td></tr>
+        <tr><td>De R$ 4.354,28 a R$ 8.475,55</td><td>14%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Acima do teto de R$ 8.475,55 o desconto para de crescer e fica em R$ 988,09.</p>
+
+  <h3>Imposto de renda {ANO_TABELAS}</h3>
+  <p>
+    A base do imposto é o bruto menos o INSS e R$ 189,59 por dependente, ou menos o desconto simplificado de R$ 607,20, o que for maior. Sobre essa base vale a tabela:
+  </p>
+  <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <table class="my-5 w-full min-w-[30rem] text-sm">
+      <thead><tr class="border-b border-tinta text-left"><th class="py-2 pr-4 font-medium text-tinta">Base de cálculo</th><th class="py-2 pr-4 font-medium text-tinta">Alíquota</th><th class="py-2 font-medium text-tinta">Parcela a deduzir</th></tr></thead>
+      <tbody class="num [&>tr]:border-b [&>tr]:border-linha [&_td]:py-2 [&_td]:pr-4">
+        <tr><td>Até R$ 2.428,80</td><td>isento</td><td>—</td></tr>
+        <tr><td>De R$ 2.428,81 a R$ 2.826,65</td><td>7,5%</td><td>R$ 182,16</td></tr>
+        <tr><td>De R$ 2.826,66 a R$ 3.751,05</td><td>15%</td><td>R$ 394,16</td></tr>
+        <tr><td>De R$ 3.751,06 a R$ 4.664,68</td><td>22,5%</td><td>R$ 675,49</td></tr>
+        <tr><td>Acima de R$ 4.664,68</td><td>27,5%</td><td>R$ 908,73</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Depois vem a redução da Lei 15.270/2025, calculada sobre o rendimento bruto. Até R$ 5.000 ela zera o imposto. Entre R$ 5.000,01 e R$ 7.350, a redução é de <strong>R$ 978,62 menos 13,3145% do bruto</strong>, e vai diminuindo até sumir.
+  </p>
+
+  <h2>Exemplos</h2>
+  <ul>
+    <li><strong>R$ 3.000:</strong> INSS de R$ 248,60, sem imposto de renda. Líquido de R$ 2.751,40.</li>
+    <li><strong>R$ 5.000:</strong> INSS de R$ 501,51. O imposto pela tabela seria R$ 312,89, mas a redução zera tudo. Líquido de R$ 4.498,49.</li>
+    <li><strong>R$ 6.000:</strong> INSS de R$ 641,51. O imposto pela tabela dá R$ 564,85, a redução tira R$ 179,75 e sobram R$ 385,10. Líquido de R$ 4.973,39.</li>
+    <li><strong>R$ 8.000:</strong> INSS de R$ 921,51 e imposto de R$ 1.037,85, sem redução. Líquido de R$ 6.040,64.</li>
+  </ul>
+</Ferramenta>
+
+<script>
+  import { calcularSalario } from '../lib/salario';
+  import { $, brl, el, lerMoeda, ligarCamposMoeda, linhaValor, pct } from '../lib/ui';
+
+  const form = $<HTMLFormElement>('form');
+
+  function item(rotulo: string, valor: string, forte = false) {
+    const d = el('div', `flex justify-between gap-4 ${forte ? 'mt-2 border-t border-linha-forte pt-2 font-medium text-tinta' : ''}`);
+    d.append(el('dt', '', rotulo), el('dd', 'num', valor));
+    return d;
+  }
+
+  function calcular() {
+    const dados = new FormData(form);
+    const bruto = lerMoeda(String(dados.get('bruto') ?? '')) ?? 0;
+    const vazio = bruto <= 0;
+    $('vazio').hidden = !vazio;
+    $('detalhes').hidden = vazio;
+    if (vazio) {
+      $('liquido').textContent = 'R$ —';
+      return;
+    }
+    const r = calcularSalario({
+      bruto,
+      dependentes: Math.max(0, Math.floor(Number(dados.get('dependentes'))) || 0),
+      valeTransporte: dados.get('vt') === 'on',
+      outrosDescontos: lerMoeda(String(dados.get('outros') ?? '')) ?? 0,
+    });
+
+    $('liquido').textContent = brl.format(r.liquido);
+    const linhas = [
+      linhaValor('Salário bruto', brl.format(r.bruto)),
+      linhaValor('INSS', brl.format(r.inss), { negativo: true, detalhe: 'progressivo por faixa' }),
+      linhaValor('Imposto de renda', brl.format(r.irrf.imposto), {
+        negativo: r.irrf.imposto > 0,
+        detalhe: r.irrf.imposto === 0 ? 'isento' : `faixa de ${pct(r.irrf.aliquota, 1)}`,
+      }),
+    ];
+    if (r.valeTransporte) linhas.push(linhaValor('Vale-transporte', brl.format(r.valeTransporte), { negativo: true, detalhe: '6% do salário' }));
+    if (r.outrosDescontos) linhas.push(linhaValor('Outros descontos', brl.format(r.outrosDescontos), { negativo: true }));
+    linhas.push(linhaValor('Total de descontos', brl.format(r.totalDescontos), { forte: true }));
+    $('linhas').replaceChildren(...linhas);
+
+    const ir = r.irrf;
+    $('linhas-ir').replaceChildren(
+      item(ir.usouSimplificado ? 'Desconto simplificado' : 'INSS e dependentes', '− ' + brl.format(ir.deducao)),
+      item('Base de cálculo', brl.format(ir.base)),
+      item('Imposto pela tabela', brl.format(ir.impostoTabela)),
+      item('Redução da Lei 15.270', '− ' + brl.format(ir.reducao)),
+      item('Imposto a pagar', brl.format(ir.imposto), true),
+    );
+    $('efetiva').textContent = `INSS e imposto de renda levam ${pct(r.aliquotaEfetiva, 1)} do seu bruto.`;
+  }
+
+  form.addEventListener('input', calcular);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  ligarCamposMoeda(form);
+  calcular();
+</script>

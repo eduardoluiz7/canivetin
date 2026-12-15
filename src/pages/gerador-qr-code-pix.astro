@@ -1,0 +1,291 @@
+---
+import Ferramenta from '../layouts/Ferramenta.astro';
+import Painel from '../components/Painel.astro';
+import CampoMoeda from '../components/CampoMoeda.astro';
+import Segmentos from '../components/Segmentos.astro';
+
+const faq = [
+  {
+    pergunta: 'O QR Code gerado aqui é seguro?',
+    resposta:
+      'O código é montado no seu navegador, com os dados que você digitou, e não passa por nenhum servidor. Quem paga sempre vê o seu nome e a sua instituição antes de confirmar, então confira se aparecem certos no app do banco.',
+  },
+  {
+    pergunta: 'Preciso informar o valor?',
+    resposta:
+      'Não. Sem valor, quem paga digita quanto vai mandar, e o mesmo QR serve pra várias cobranças. Com valor, o app já abre com a quantia preenchida.',
+  },
+  {
+    pergunta: 'Qual a diferença entre QR estático e dinâmico?',
+    resposta:
+      'O estático, que é o gerado aqui, guarda a chave, o nome, a cidade e o valor dentro do próprio código. O dinâmico aponta pra um endereço do banco e só pode ser criado pela instituição, geralmente pra cobranças com vencimento ou pagamento único.',
+  },
+  {
+    pergunta: 'Por que o nome aparece sem acento?',
+    resposta:
+      'O padrão do Pix aceita poucos caracteres nesses campos, e vários bancos recusam códigos com acento. A ferramenta tira os acentos e limita o nome a 25 letras e a cidade a 15, como manda o manual do Banco Central.',
+  },
+  {
+    pergunta: 'Pra que serve o identificador?',
+    resposta:
+      'É um código seu, de até 25 letras e números, que aparece no extrato quando o pagamento cai. Ajuda a saber de qual pedido ou cliente veio cada Pix. Nem todo banco mostra esse campo.',
+  },
+];
+---
+
+<Ferramenta
+  slug="gerador-qr-code-pix"
+  title="Gerador de QR Code Pix grátis, com copia e cola | Canivetin"
+  description="Gere um QR Code Pix e o código copia e cola com a sua chave, com ou sem valor. Baixe a imagem em PNG ou SVG. Grátis, sem cadastro e sem enviar seus dados."
+  h1="Gerador de QR Code Pix"
+  lead="Crie o QR Code e o Pix copia e cola pra receber de clientes, amigos ou numa vaquinha. Funciona com qualquer banco."
+  nomeApp="Gerador de QR Code Pix"
+  categoria="UtilitiesApplication"
+  faq={faq}
+>
+  <div slot="ferramenta" class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+    <form id="form" class="space-y-7" novalidate autocomplete="off">
+      <Segmentos
+        nome="tipo"
+        legenda="Tipo de chave"
+        opcoes={[
+          { valor: 'cpf-cnpj', rotulo: 'CPF ou CNPJ' },
+          { valor: 'celular', rotulo: 'Celular' },
+          { valor: 'email', rotulo: 'E-mail' },
+          { valor: 'aleatoria', rotulo: 'Aleatória' },
+        ]}
+        colunas={2}
+      />
+      <div>
+        <label for="chave" class="campo-label">Chave Pix</label>
+        <input id="chave" name="chave" class="campo" autocapitalize="off" spellcheck="false" />
+        <p id="chave-erro" class="campo-ajuda !text-vermelho" hidden></p>
+      </div>
+      <div class="grid grid-cols-[3fr_2fr] gap-4">
+        <div>
+          <label for="nome" class="campo-label">Nome de quem recebe</label>
+          <input id="nome" name="nome" class="campo" maxlength="40" autocomplete="name" />
+        </div>
+        <div>
+          <label for="cidade" class="campo-label">Cidade</label>
+          <input id="cidade" name="cidade" class="campo" maxlength="30" />
+        </div>
+      </div>
+      <CampoMoeda id="valor" label="Valor" placeholder="opcional" ajuda="Deixe vazio pra quem paga digitar o valor." />
+      <details class="mais rounded-md border border-linha">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
+          Mais opções <span class="text-xs font-normal text-cinza">mensagem, identificador</span>
+        </summary>
+        <div class="space-y-5 border-t border-linha px-4 pb-5 pt-4">
+          <div>
+            <label for="descricao" class="campo-label">Mensagem pra quem paga</label>
+            <input id="descricao" name="descricao" class="campo" maxlength="60" />
+          </div>
+          <div>
+            <label for="identificador" class="campo-label">Identificador da cobrança</label>
+            <input id="identificador" name="identificador" class="campo num" maxlength="25" placeholder="ex.: PEDIDO123" />
+            <p class="campo-ajuda">Até 25 letras e números, sem espaço.</p>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <Painel titulo="Seu Pix" nota="QR Code estático">
+      <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+        <div class="relative aspect-square w-56 shrink-0 rounded-md border border-linha bg-white p-3">
+          <div id="qr" class="size-full" role="img" aria-label="QR Code Pix"></div>
+          <p id="qr-vazio" class="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-cinza">Preencha a chave, o nome e a cidade.</p>
+        </div>
+        <div class="w-full min-w-0 flex-1">
+          <p class="text-sm text-grafite">Valor</p>
+          <p class="num mt-1 text-[1.75rem] font-medium leading-none tracking-[-0.03em]" id="mostra-valor">Livre</p>
+          <p class="mt-4 text-sm text-grafite">Recebedor</p>
+          <p class="mt-0.5 truncate font-medium" id="mostra-nome">—</p>
+          <p class="num truncate text-sm text-cinza" id="mostra-chave">—</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button type="button" id="baixar-png" class="botao pressionavel" disabled>Baixar PNG</button>
+            <button type="button" id="baixar-svg" class="botao pressionavel" disabled>SVG</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <p class="campo-label">Pix copia e cola</p>
+        <div class="flex gap-2">
+          <output id="codigo" class="num block min-h-[2.75rem] flex-1 break-all rounded-md border border-linha bg-papel px-3 py-2.5 text-xs leading-relaxed text-grafite">—</output>
+          <button type="button" id="copiar" class="botao botao-escuro pressionavel w-24 shrink-0 self-start" disabled>Copiar</button>
+        </div>
+      </div>
+    </Painel>
+  </div>
+
+  <h2>Como usar o QR Code Pix</h2>
+  <p>
+    Escolha o tipo da sua chave, digite a chave, o seu nome e a sua cidade. O QR Code e o código copia e cola aparecem na hora. Baixe a imagem pra imprimir no balcão, mandar no WhatsApp ou colocar num cardápio. O código copia e cola serve pra quem vai pagar pelo celular, sem precisar escanear nada.
+  </p>
+  <p>
+    Antes de divulgar, faça um teste: abra o app do seu banco, escolha pagar com Pix copia e cola e cole o código. Se aparecerem o seu nome e o valor certo, está tudo certo. Não precisa concluir o pagamento.
+  </p>
+
+  <h2>O que vai dentro do código</h2>
+  <p>
+    O Pix copia e cola é um texto no padrão BR Code, definido pelo Banco Central. Ele junta a chave, o nome, a cidade, o valor (se houver) e um identificador, cada um com um código de campo e o tamanho. No fim vem um dígito verificador (CRC16) que impede que o código seja alterado sem quebrar.
+  </p>
+  <ul>
+    <li><strong>Chave:</strong> CPF e CNPJ vão só com números, o celular vai com +55 e DDD, e o e-mail em minúsculas.</li>
+    <li><strong>Nome e cidade:</strong> sem acento, até 25 e 15 caracteres.</li>
+    <li><strong>Valor:</strong> com ponto e duas casas decimais, como 10.50.</li>
+  </ul>
+</Ferramenta>
+
+<style>
+  .mais summary::-webkit-details-marker { display: none; }
+  .botao {
+    height: 2.5rem;
+    padding: 0 0.9rem;
+    border-radius: 6px;
+    border: 1px solid var(--color-linha-forte);
+    background: var(--color-folha);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+  }
+  .botao-escuro {
+    background: var(--color-tinta);
+    border-color: var(--color-tinta);
+    color: var(--color-papel);
+  }
+  .botao:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .botao:not(:disabled):not(.botao-escuro):hover { border-color: var(--color-cinza); }
+    .botao-escuro:not(:disabled):hover { background: #33312c; }
+  }
+</style>
+
+<script>
+  import qrcode from 'qrcode-generator';
+  import { gerarPix, type TipoChave } from '../lib/pix';
+  import { $, brl, lerMoeda, ligarCamposMoeda } from '../lib/ui';
+
+  const form = $<HTMLFormElement>('form');
+  const PLACEHOLDER: Record<TipoChave, string> = {
+    'cpf-cnpj': '000.000.000-00',
+    celular: '(11) 91234-5678',
+    email: 'voce@email.com',
+    aleatoria: '123e4567-e89b-12d3-a456-426614174000',
+  };
+
+  let codigoAtual = '';
+  let svgAtual = '';
+
+  function montarSvg(texto: string) {
+    const qr = qrcode(0, 'M');
+    qr.addData(texto, 'Byte');
+    qr.make();
+    const n = qr.getModuleCount();
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#1a1916"/></svg>`;
+  }
+
+  function atualizar() {
+    const d = new FormData(form);
+    const tipo = d.get('tipo') as TipoChave;
+    const chaveInput = $<HTMLInputElement>('chave');
+    chaveInput.placeholder = PLACEHOLDER[tipo];
+    chaveInput.inputMode = tipo === 'email' ? 'email' : tipo === 'aleatoria' ? 'text' : 'numeric';
+
+    const valor = lerMoeda(String(d.get('valor') ?? ''));
+    const r = gerarPix({
+      tipo,
+      chave: String(d.get('chave') ?? ''),
+      nome: String(d.get('nome') ?? ''),
+      cidade: String(d.get('cidade') ?? ''),
+      valor,
+      descricao: String(d.get('descricao') ?? ''),
+      identificador: String(d.get('identificador') ?? ''),
+    });
+
+    // Erro da chave só aparece depois que a pessoa digitou algo nela.
+    const erroChave = !r.ok && r.campo === 'chave' && chaveInput.value.trim() !== '';
+    $('chave-erro').hidden = !erroChave;
+    $('chave-erro').textContent = erroChave && !r.ok ? r.erro : '';
+    chaveInput.setAttribute('aria-invalid', String(erroChave));
+
+    $('mostra-valor').textContent = valor ? brl.format(valor) : 'Livre';
+    const pronto = r.ok;
+    for (const id of ['copiar', 'baixar-png', 'baixar-svg']) $<HTMLButtonElement>(id).disabled = !pronto;
+    $('qr-vazio').hidden = pronto;
+
+    if (!r.ok) {
+      codigoAtual = svgAtual = '';
+      $('qr').innerHTML = '';
+      $('codigo').textContent = '—';
+      $('mostra-nome').textContent = '—';
+      $('mostra-chave').textContent = '—';
+      return;
+    }
+    codigoAtual = r.codigo;
+    svgAtual = montarSvg(r.codigo);
+    $('qr').innerHTML = svgAtual;
+    $('codigo').textContent = r.codigo;
+    $('mostra-nome').textContent = String(d.get('nome'));
+    $('mostra-chave').textContent = r.chave;
+  }
+
+  function baixar(nome: string, url: string) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nome;
+    a.click();
+  }
+
+  $('baixar-svg').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([svgAtual], { type: 'image/svg+xml' }));
+    baixar('qr-code-pix.svg', url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  $('baixar-png').addEventListener('click', () => {
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([svgAtual], { type: 'image/svg+xml' }));
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 1024;
+      const ctx = c.getContext('2d')!;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, 1024, 1024);
+      URL.revokeObjectURL(url);
+      baixar('qr-code-pix.png', c.toDataURL('image/png'));
+    };
+    img.src = url;
+  });
+
+  let timerCopia: number | undefined;
+  $('copiar').addEventListener('click', async () => {
+    const botao = $<HTMLButtonElement>('copiar');
+    try {
+      await navigator.clipboard.writeText(codigoAtual);
+      botao.textContent = 'Copiado';
+    } catch {
+      // Sem acesso à área de transferência: seleciona o texto pra copiar na mão.
+      const sel = getSelection();
+      const range = document.createRange();
+      range.selectNodeContents($('codigo'));
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      botao.textContent = 'Selecionado';
+    }
+    clearTimeout(timerCopia);
+    timerCopia = window.setTimeout(() => (botao.textContent = 'Copiar'), 1800);
+  });
+
+  form.addEventListener('input', atualizar);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  ligarCamposMoeda(form);
+  atualizar();
+</script>

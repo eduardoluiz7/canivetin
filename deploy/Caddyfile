@@ -1,7 +1,7 @@
 # Trecho para o Caddyfile da VM (normalmente /etc/caddy/Caddyfile).
-# Troque /srv/canivetin pelo caminho onde o repositório foi clonado.
+# Troque /home/ubuntu/apps/canivetin pelo caminho onde o repositório foi clonado.
 ferramentas.canivetin.com.br {
-	root * /srv/canivetin/dist
+	root * /home/ubuntu/apps/canivetin/dist
 	encode zstd gzip
 
 	# As páginas são geradas como /calculadora-rescisao.html, servidas sem o .html

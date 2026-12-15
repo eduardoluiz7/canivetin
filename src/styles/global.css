@@ -153,13 +153,14 @@
   }
 
   /* Botões segmentados (radio) */
+  /* O gap de 1px sobre o fundo da cor da linha desenha os divisores em qualquer número de linhas. */
   .segmentos {
     display: grid;
-    gap: 0;
+    gap: 1px;
     border: 1px solid var(--color-linha-forte);
     border-radius: 6px;
     overflow: hidden;
-    background: var(--color-folha);
+    background: var(--color-linha);
   }
   .segmentos label {
     position: relative;
@@ -174,10 +175,8 @@
     cursor: pointer;
     user-select: none;
     color: var(--color-grafite);
+    background: var(--color-folha);
     transition: background-color 150ms ease, color 150ms ease;
-  }
-  .segmentos label + label {
-    border-left: 1px solid var(--color-linha);
   }
   .segmentos input {
     position: absolute;

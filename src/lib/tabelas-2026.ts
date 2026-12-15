@@ -39,3 +39,7 @@ export const IRRF_REDUCAO = {
 } as const;
 
 export const FGTS_ALIQUOTA = 0.08;
+
+/** DAS do MEI de prestação de serviços: 5% do salário mínimo de INSS + R$ 5 de ISS. */
+export const DAS_MEI_SERVICOS = Math.round((SALARIO_MINIMO * 0.05 + 5) * 100) / 100;
+export const MEI_LIMITE_ANUAL = 81000;
