@@ -6,7 +6,7 @@
 import Base from './Base.astro';
 import Faq from '../components/Faq.astro';
 import AdSlot from '../components/AdSlot.astro';
-import { ferramentas } from '../data/ferramentas';
+import { ferramentas, linkDe } from '../data/ferramentas';
 
 interface Props {
   slug: string;
@@ -85,7 +85,7 @@ const schema = [
       <ul>
         {relacionadas.map((f) => (
           <li>
-            {f.pronta ? <a href={`/${f.slug}`}>{f.nome}</a> : <span>{f.nome} <span class="text-cinza">(em breve)</span></span>}
+            {f.pronta ? <a href={linkDe(f)}>{f.nome}</a> : <span>{f.nome} <span class="text-cinza">(em breve)</span></span>}
             : {f.resumo}
           </li>
         ))}

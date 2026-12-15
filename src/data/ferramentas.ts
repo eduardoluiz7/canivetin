@@ -6,10 +6,14 @@ export interface Ferramenta {
   resumo: string;
   categoria: Categoria;
   pronta: boolean;
+  /** Endereço de outro app do Canivetin. Sem ele, a ferramenta fica em /slug neste site. */
+  url?: string;
 }
 
+export const linkDe = (f: Ferramenta) => f.url ?? `/${f.slug}`;
+
 export const categorias: { id: Categoria; nome: string; descricao: string }[] = [
-  { id: 'trabalho', nome: 'Trabalho e dinheiro', descricao: 'Contas da CLT, do freela e do Pix, com as tabelas de 2026.' },
+  { id: 'trabalho', nome: 'Trabalho e dinheiro', descricao: 'Contas da CLT, do freela e do Pix, com as tabelas de 2026, e o seu currículo.' },
   { id: 'pdf', nome: 'PDF', descricao: 'Junte, separe, organize e assine PDFs sem enviar o arquivo pra lugar nenhum.' },
   { id: 'imagem', nome: 'Imagem', descricao: 'Foto pra documento, fotos de iPhone e imagens mais leves.' },
 ];
@@ -19,6 +23,7 @@ export const ferramentas: Ferramenta[] = [
   { slug: 'salario-liquido', nome: 'Salário líquido', resumo: 'Do bruto ao que cai na conta, com INSS e IR de 2026.', categoria: 'trabalho', pronta: true },
   { slug: 'calculadora-ferias', nome: 'Férias e 13º', resumo: 'Valor das férias com o terço, venda de dias e parcelas do 13º.', categoria: 'trabalho', pronta: true },
   { slug: 'preco-freelancer', nome: 'Preço de freela', resumo: 'Quanto cobrar por hora ou por projeto sem trabalhar no prejuízo.', categoria: 'trabalho', pronta: true },
+  { slug: 'gerador-curriculo', nome: 'Gerador de currículo', resumo: 'Monte o currículo com prévia ao vivo e baixe em PDF, sem cadastro.', categoria: 'trabalho', pronta: true, url: 'https://curriculo.canivetin.com.br' },
   { slug: 'gerador-qr-code-pix', nome: 'QR Code Pix', resumo: 'Gere o QR e o copia e cola de uma cobrança Pix.', categoria: 'trabalho', pronta: true },
 
   { slug: 'juntar-pdf', nome: 'Juntar PDF', resumo: 'Vários PDFs num arquivo só, na ordem que você escolher.', categoria: 'pdf', pronta: true },

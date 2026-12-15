@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { categorias, ferramentas } from '../data/ferramentas';
+import { categorias, ferramentas, linkDe } from '../data/ferramentas';
 
 const schema = [
   {
@@ -43,13 +43,13 @@ let contador = 0;
               const n = String(contador).padStart(2, '0');
               return (
                 <li class="border-b border-linha">
-                  <a href={`/${f.slug}`} class="linha flex items-start gap-4 py-4 sm:gap-6">
+                  <a href={linkDe(f)} class="linha flex items-start gap-4 py-4 sm:gap-6">
                     <span class="num w-7 shrink-0 pt-1 text-sm text-cinza">{n}</span>
                     <span class="flex-1">
                       <span class="block text-lg font-semibold">{f.nome}</span>
                       <span class="mt-0.5 block text-grafite">{f.resumo}</span>
                     </span>
-                    <span aria-hidden="true" class="seta pt-1 text-lg text-cinza">→</span>
+                    <span aria-hidden="true" class="seta pt-1 text-lg text-cinza">{f.url ? "↗" : "→"}</span>
                   </a>
                 </li>
               );

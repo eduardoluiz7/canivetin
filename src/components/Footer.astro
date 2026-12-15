@@ -1,5 +1,5 @@
 ---
-import { categorias, ferramentas } from '../data/ferramentas';
+import { categorias, ferramentas, linkDe } from '../data/ferramentas';
 const ano = new Date().getFullYear();
 ---
 <footer class="mt-24 border-t border-linha bg-folha">
@@ -13,7 +13,7 @@ const ano = new Date().getFullYear();
         <p class="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-cinza">{c.nome}</p>
         <ul class="space-y-2">
           {ferramentas.filter((f) => f.pronta && f.categoria === c.id).map((f) => (
-            <li><a class="hover:text-cobalto" href={`/${f.slug}`}>{f.nome}</a></li>
+            <li><a class="hover:text-cobalto" href={linkDe(f)}>{f.nome}</a></li>
           ))}
         </ul>
       </div>
