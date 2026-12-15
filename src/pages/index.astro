@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { ferramentas } from '../data/ferramentas';
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Canivetin Ferramentas',
+    url: 'https://ferramentas.canivetin.com.br',
+    inLanguage: 'pt-BR',
+  },
+];
+---
+
+<Base
+  title="Canivetin | Calculadoras trabalhistas e ferramentas grátis"
+  description="Calculadora de rescisão, férias, salário líquido e outras ferramentas grátis, sem cadastro. Os cálculos rodam no seu navegador."
+  schema={schema}
+>
+  <section class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <h1 class="max-w-[18ch] text-[2.25rem] font-semibold leading-[1.08] sm:text-[3.25rem]">
+      A conta certa, sem planilha e sem cadastro.
+    </h1>
+    <p class="mt-5 max-w-[52ch] text-lg text-grafite">
+      Calculadoras pra rescisão, férias, salário e outras contas que aparecem no meio da semana. Você preenche, o resultado sai na hora, e nada do que digita sai do seu navegador.
+    </p>
+  </section>
+
+  <section id="ferramentas" class="mx-auto mt-16 max-w-6xl scroll-mt-6 px-5 sm:px-8" aria-labelledby="titulo-lista">
+    <div class="flex items-baseline justify-between border-b border-tinta pb-3">
+      <h2 id="titulo-lista" class="text-sm font-medium">Ferramentas</h2>
+      <p class="num text-sm text-cinza">{ferramentas.filter((f) => f.pronta).length} de {ferramentas.length} no ar</p>
+    </div>
+    <ol>
+      {ferramentas.map((f, i) => {
+        const n = String(i + 1).padStart(2, '0');
+        const conteudo = (
+          <>
+            <span class="num w-8 shrink-0 pt-0.5 text-sm text-cinza">{n}</span>
+            <span class="flex-1">
+              <span class="block text-lg font-medium">{f.nome}</span>
+              <span class="mt-0.5 block text-grafite">{f.resumo}</span>
+            </span>
+            {f.pronta ? (
+              <span aria-hidden="true" class="seta pt-1 text-lg text-cinza">→</span>
+            ) : (
+              <span class="shrink-0 pt-1 text-xs uppercase tracking-[0.08em] text-cinza">em breve</span>
+            )}
+          </>
+        );
+        return (
+          <li class="border-b border-linha">
+            {f.pronta ? (
+              <a href={`/${f.slug}`} class="linha group flex gap-4 py-5 sm:gap-6">{conteudo}</a>
+            ) : (
+              <div class="flex gap-4 py-5 opacity-60 sm:gap-6">{conteudo}</div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .seta {
+    transition: transform 200ms var(--ease-out), color 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .linha:hover .seta {
+      transform: translateX(4px);
+      color: var(--color-vermelho);
+    }
+  }
+</style>

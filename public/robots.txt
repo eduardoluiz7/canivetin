@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ferramentas.canivetin.com.br/sitemap-index.xml

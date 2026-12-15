@@ -1,0 +1,550 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { ferramentas } from '../data/ferramentas';
+import { ANO_TABELAS } from '../lib/tabelas-2026';
+
+const faq = [
+  {
+    pergunta: 'Qual o prazo para a empresa pagar a rescisão?',
+    resposta:
+      'Dez dias corridos contados do fim do contrato, seja o aviso trabalhado ou indenizado (art. 477, § 6º, da CLT). Se atrasar, a empresa deve uma multa de um salário para você.',
+  },
+  {
+    pergunta: 'Quem pede demissão recebe férias proporcionais?',
+    resposta:
+      'Recebe. Desde a Súmula 261 do TST, quem pede demissão tem direito às férias proporcionais com o terço, mesmo com menos de um ano de empresa. O que não recebe é a multa de 40% do FGTS nem o seguro-desemprego, e o saldo do FGTS fica retido.',
+  },
+  {
+    pergunta: 'O aviso prévio indenizado conta para férias e 13º?',
+    resposta:
+      'Conta. O período do aviso, mesmo pago sem trabalhar, é somado ao tempo de serviço (art. 487, § 1º, da CLT). Por isso a calculadora projeta a data de saída e pode somar um avo a mais de férias e de 13º.',
+  },
+  {
+    pergunta: 'Como funciona o aviso prévio proporcional?',
+    resposta:
+      'São 30 dias, mais 3 dias por ano completo de empresa, até o limite de 90 dias (Lei 12.506/2011). Quem tem 4 anos de casa, por exemplo, tem 42 dias de aviso. O acréscimo vale quando a empresa demite; quando você pede demissão, o aviso continua sendo de 30 dias.',
+  },
+  {
+    pergunta: 'Tem desconto de INSS e imposto de renda na rescisão?',
+    resposta:
+      'Tem, mas só sobre parte das verbas. Saldo de salário e 13º pagam INSS e imposto de renda. Férias indenizadas, o terço delas e o aviso prévio indenizado ficam livres dos dois. Em ' +
+      ANO_TABELAS +
+      ', quem tem rendimento tributável até R$ 5.000 por mês fica isento de imposto de renda.',
+  },
+  {
+    pergunta: 'O que muda na demissão por acordo?',
+    resposta:
+      'No acordo do art. 484-A da CLT, o aviso prévio indenizado e a multa do FGTS caem pela metade (a multa fica em 20%). Você pode sacar até 80% do FGTS, mas não tem direito ao seguro-desemprego. As demais verbas são pagas por inteiro.',
+  },
+  {
+    pergunta: 'O resultado é exato?',
+    resposta:
+      'É uma estimativa bem próxima para quem recebe salário fixo. Horas extras, comissões, adicional noturno, insalubridade, faltas e descontos de benefícios mudam o valor final, e a calculadora não considera esses itens. Confira sempre o termo de rescisão que a empresa entregar.',
+  },
+];
+
+const relacionadas = ferramentas.filter((f) => f.slug !== 'calculadora-rescisao');
+
+const url = 'https://ferramentas.canivetin.com.br/calculadora-rescisao';
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de rescisão CLT',
+    url,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Qualquer navegador',
+    inLanguage: 'pt-BR',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: f.resposta.replace(/<[^>]+>/g, '') },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Ferramentas', item: 'https://ferramentas.canivetin.com.br' },
+      { '@type': 'ListItem', position: 2, name: 'Calculadora de rescisão', item: url },
+    ],
+  },
+];
+---
+
+<Base
+  title={`Calculadora de rescisão CLT ${ANO_TABELAS}: quanto vou receber | Canivetin`}
+  description={`Calcule sua rescisão com aviso prévio proporcional, férias, 13º, FGTS e multa de 40%. Com as tabelas de INSS e IR de ${ANO_TABELAS}. Grátis e sem cadastro.`}
+  schema={schema}
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <nav aria-label="Trilha" class="pt-8 text-sm text-cinza">
+      <a href="/" class="hover:text-tinta">Ferramentas</a>
+      <span class="mx-1.5">/</span>
+      <span class="text-grafite">Rescisão CLT</span>
+    </nav>
+
+    <header class="mt-4 max-w-3xl">
+      <h1 class="text-[2rem] font-semibold leading-[1.1] sm:text-[2.625rem]">Calculadora de rescisão</h1>
+      <p class="mt-3 max-w-[60ch] text-lg text-grafite">
+        Veja quanto você recebe ao sair da empresa: saldo de salário, aviso prévio, férias, 13º e o que sobra no FGTS. Com as tabelas de INSS e imposto de renda de {ANO_TABELAS}.
+      </p>
+    </header>
+
+    <div class="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
+      <!-- Formulário -->
+      <form id="form-rescisao" class="space-y-7" novalidate autocomplete="off">
+        <div>
+          <label for="salario" class="campo-label">Salário bruto mensal</label>
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cinza">R$</span>
+            <input id="salario" name="salario" class="campo num pl-10" inputmode="decimal" placeholder="0,00" aria-describedby="salario-ajuda" />
+          </div>
+          <p id="salario-ajuda" class="campo-ajuda">O valor da carteira, antes dos descontos.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="admissao" class="campo-label">Data de admissão</label>
+            <input id="admissao" name="admissao" type="date" class="campo num" min="1970-01-01" />
+          </div>
+          <div>
+            <label for="saida" class="campo-label">Último dia de trabalho</label>
+            <input id="saida" name="saida" type="date" class="campo num" min="1970-01-01" />
+          </div>
+        </div>
+
+        <fieldset>
+          <legend class="campo-label">Como foi a saída?</legend>
+          <div class="segmentos grid-cols-2 [&>label:nth-child(3)]:border-l-0 [&>label:nth-child(n+3)]:border-t [&>label:nth-child(n+3)]:border-linha">
+            <label><input type="radio" name="motivo" value="sem-justa-causa" checked />Demissão sem justa causa</label>
+            <label><input type="radio" name="motivo" value="pedido" />Pedido de demissão</label>
+            <label><input type="radio" name="motivo" value="acordo" />Acordo com a empresa</label>
+            <label><input type="radio" name="motivo" value="justa-causa" />Justa causa</label>
+          </div>
+        </fieldset>
+
+        <fieldset id="grupo-aviso">
+          <legend class="campo-label">Aviso prévio</legend>
+          <div id="opcoes-aviso" class="segmentos grid-cols-2"></div>
+          <p id="aviso-ajuda" class="campo-ajuda"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend class="campo-label">Férias vencidas que você não tirou</legend>
+          <div class="segmentos grid-cols-3">
+            <label><input type="radio" name="vencidas" value="0" checked />Nenhuma</label>
+            <label><input type="radio" name="vencidas" value="1" />1 período</label>
+            <label><input type="radio" name="vencidas" value="2" />2 períodos</label>
+          </div>
+          <p class="campo-ajuda">Cada período é um ano completo de trabalho sem ter tirado as férias.</p>
+        </fieldset>
+
+        <details class="mais group rounded-md border border-linha" id="mais-opcoes">
+          <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium">
+            Mais opções
+            <span class="text-xs font-normal text-cinza">dependentes, FGTS, 13º adiantado</span>
+          </summary>
+          <div class="space-y-5 border-t border-linha px-4 pb-5 pt-4">
+            <div>
+              <label for="dependentes" class="campo-label">Dependentes no imposto de renda</label>
+              <input id="dependentes" name="dependentes" type="number" min="0" max="20" step="1" value="0" class="campo num max-w-28" inputmode="numeric" />
+            </div>
+            <div>
+              <label for="fgts" class="campo-label">Saldo atual do FGTS</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cinza">R$</span>
+                <input id="fgts" name="fgts" class="campo num pl-10" inputmode="decimal" placeholder="deixe vazio pra estimar" />
+              </div>
+              <p class="campo-ajuda">Está no app do FGTS. Sem ele, a gente estima pelo salário e pelo tempo de casa.</p>
+            </div>
+            <div>
+              <label for="adiantamento" class="campo-label">1ª parcela do 13º já recebida</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-cinza">R$</span>
+                <input id="adiantamento" name="adiantamento" class="campo num pl-10" inputmode="decimal" placeholder="0,00" />
+              </div>
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <!-- Resultado -->
+      <section aria-labelledby="titulo-resultado" class="lg:sticky lg:top-6">
+        <div class="rounded-lg border border-linha-forte bg-folha shadow-[0_1px_0_rgb(26_25_22/0.04),0_8px_24px_-12px_rgb(26_25_22/0.12)]">
+          <div class="flex items-baseline justify-between border-b border-linha px-5 py-4 sm:px-6">
+            <h2 id="titulo-resultado" class="text-sm font-medium">Resumo da rescisão</h2>
+            <p class="text-xs text-cinza">Tabelas de {ANO_TABELAS}</p>
+          </div>
+
+          <div class="px-5 pb-6 pt-5 sm:px-6">
+            <p class="text-sm text-grafite">Você recebe da empresa</p>
+            <p class="num mt-1 text-[2.5rem] font-medium leading-none tracking-[-0.03em] sm:text-[3rem]" id="total-liquido" aria-live="polite">R$ —</p>
+
+            <p id="estado-vazio" class="mt-6 border-t border-dashed border-linha-forte pt-5 text-sm text-grafite">
+              Preencha o salário e as duas datas. O cálculo aparece aqui, item por item.
+            </p>
+
+            <div id="detalhes" hidden>
+              <table class="mt-6 w-full text-sm">
+                <caption class="sr-only">Verbas da rescisão</caption>
+                <thead>
+                  <tr class="border-b border-tinta text-left text-xs uppercase tracking-[0.06em] text-cinza">
+                    <th class="pb-2 font-medium">Verba</th>
+                    <th class="pb-2 text-right font-medium">Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="linhas-proventos"></tbody>
+                <tbody>
+                  <tr class="border-t border-linha-forte">
+                    <th class="py-2.5 text-left font-medium">Total bruto</th>
+                    <td class="num py-2.5 text-right font-medium" id="total-proventos"></td>
+                  </tr>
+                </tbody>
+                <tbody id="linhas-descontos"></tbody>
+              </table>
+
+              <div class="mt-6 rounded-md bg-papel px-4 py-4">
+                <div class="flex items-baseline justify-between">
+                  <h3 class="text-sm font-medium">FGTS</h3>
+                  <p class="text-xs text-cinza" id="fgts-nota"></p>
+                </div>
+                <dl class="mt-3 space-y-1.5 text-sm" id="linhas-fgts"></dl>
+              </div>
+
+              <ul class="mt-5 space-y-1.5 text-[0.8125rem] text-grafite" id="observacoes"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <AdSlot slot="rescisao-meio" class="mx-auto mt-16 max-w-3xl" />
+
+    <!-- Texto explicativo -->
+    <article class="texto mt-20">
+      <h2>Como a rescisão é calculada</h2>
+      <p>
+        A rescisão junta tudo o que a empresa ainda te deve no dia em que o contrato acaba. Algumas verbas todo mundo recebe, outras dependem do motivo da saída. A calculadora soma cada uma, tira o INSS e o imposto de renda onde eles incidem, e mostra o FGTS separado, porque ele não sai do caixa da empresa direto pra sua mão.
+      </p>
+
+      <h3>Saldo de salário</h3>
+      <p>
+        São os dias trabalhados no último mês. O cálculo usa o mês comercial de 30 dias: salário dividido por 30, vezes os dias. Quem sai no dia 15 recebe metade do salário.
+      </p>
+
+      <h3>Aviso prévio</h3>
+      <p>
+        Quando a empresa demite e dispensa você de trabalhar, ela paga o aviso indenizado: 30 dias de salário, mais 3 dias por ano completo de casa, até 90 dias. Esse período também conta como tempo de serviço, então empurra a data de saída pra frente no cálculo de férias e 13º. Quando quem pede demissão não cumpre o aviso, a empresa pode descontar 30 dias de salário.
+      </p>
+
+      <h3>13º salário proporcional</h3>
+      <p>
+        Você recebe 1/12 do salário por mês trabalhado no ano. Mês com 15 dias ou mais de trabalho conta inteiro. Se a empresa já pagou a primeira parcela, ela é descontada aqui.
+      </p>
+
+      <h3>Férias vencidas e proporcionais</h3>
+      <p>
+        Férias vencidas são as de um ano completo que você não chegou a tirar: valem um salário inteiro cada. As proporcionais são do período que ainda estava correndo, também a 1/12 por mês. Nas duas, entra o adicional de um terço.
+      </p>
+
+      <h3>FGTS e multa</h3>
+      <p>
+        A empresa deposita 8% sobre o saldo de salário, o aviso indenizado e o 13º. Na demissão sem justa causa, ela paga uma multa de 40% sobre tudo o que foi depositado durante o contrato, e você pode sacar o saldo inteiro. No acordo, a multa é de 20% e o saque vai até 80%. Em pedido de demissão e justa causa não há multa, e o dinheiro fica na conta.
+      </p>
+
+      <h2>O que cada tipo de saída recebe</h2>
+      <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+        <table class="num-tabela my-6 w-full min-w-[34rem] text-sm">
+          <thead>
+            <tr class="border-b border-tinta text-left">
+              <th class="py-2 pr-4 font-medium text-tinta">Verba</th>
+              <th class="py-2 pr-4 font-medium text-tinta">Sem justa causa</th>
+              <th class="py-2 pr-4 font-medium text-tinta">Pedido</th>
+              <th class="py-2 pr-4 font-medium text-tinta">Acordo</th>
+              <th class="py-2 font-medium text-tinta">Justa causa</th>
+            </tr>
+          </thead>
+          <tbody class="[&>tr]:border-b [&>tr]:border-linha [&_td]:py-2 [&_td]:pr-4">
+            <tr><td class="text-tinta">Saldo de salário</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+            <tr><td class="text-tinta">Aviso prévio indenizado</td><td>Sim</td><td>Não</td><td>Metade</td><td>Não</td></tr>
+            <tr><td class="text-tinta">13º proporcional</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Não</td></tr>
+            <tr><td class="text-tinta">Férias vencidas + 1/3</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+            <tr><td class="text-tinta">Férias proporcionais + 1/3</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Não</td></tr>
+            <tr><td class="text-tinta">Multa do FGTS</td><td>40%</td><td>Não</td><td>20%</td><td>Não</td></tr>
+            <tr><td class="text-tinta">Saque do FGTS</td><td>Total</td><td>Não</td><td>Até 80%</td><td>Não</td></tr>
+            <tr><td class="text-tinta">Seguro-desemprego</td><td>Se cumprir os requisitos</td><td>Não</td><td>Não</td><td>Não</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Um exemplo com números</h2>
+      <p>
+        Salário de R$ 3.000, admissão em 10/03/2022, demissão sem justa causa com último dia em 15/12/2026 e aviso indenizado. São 4 anos completos, então o aviso é de 42 dias e a data projetada vai para 26/01/2027.
+      </p>
+      <ul>
+        <li>Saldo de salário, 15 dias: <strong>R$ 1.500,00</strong></li>
+        <li>Aviso prévio indenizado, 42 dias: <strong>R$ 4.200,00</strong></li>
+        <li>13º proporcional, 13/12 avos (o ano de 2026 inteiro e mais um avo de janeiro, pela projeção do aviso): <strong>R$ 3.250,00</strong></li>
+        <li>Férias proporcionais, 11/12 avos: <strong>R$ 2.750,00</strong>, mais o terço de <strong>R$ 916,67</strong></li>
+        <li>INSS sobre o saldo e o 13º: <strong>R$ 391,10</strong>. Não há imposto de renda, porque os dois valores ficam abaixo da faixa de isenção.</li>
+      </ul>
+      <p>
+        A empresa paga <strong>R$ 12.225,57</strong> líquidos. Se o saldo do FGTS for de R$ 10.000, o depósito do mês soma R$ 716 e a multa de 40% dá R$ 4.286,40, então dá pra sacar R$ 15.002,40.
+      </p>
+
+      <h2>Perguntas frequentes</h2>
+      <Faq itens={faq} />
+
+      <h2>Outras ferramentas</h2>
+      <ul>
+        {relacionadas.map((f) => (
+          <li>
+            {f.pronta ? <a href={`/${f.slug}`}>{f.nome}</a> : <span>{f.nome} <span class="text-cinza">(em breve)</span></span>}
+            : {f.resumo}
+          </li>
+        ))}
+      </ul>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .mais summary::-webkit-details-marker { display: none; }
+  .num-tabela td { color: var(--color-grafite); }
+</style>
+
+<script>
+  import { calcularRescisao, type Aviso, type Motivo, type Linha } from '../lib/rescisao';
+  import { formatarData } from '../lib/datas';
+
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const pct = (n: number) => `${Math.round(n * 100)}%`;
+
+  const form = document.getElementById('form-rescisao') as HTMLFormElement;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const OPCOES_AVISO: Record<Motivo, { valor: Aviso; rotulo: string }[]> = {
+    'sem-justa-causa': [
+      { valor: 'indenizado', rotulo: 'Indenizado (não trabalhei)' },
+      { valor: 'trabalhado', rotulo: 'Trabalhado' },
+    ],
+    acordo: [
+      { valor: 'indenizado', rotulo: 'Indenizado (não trabalhei)' },
+      { valor: 'trabalhado', rotulo: 'Trabalhado' },
+    ],
+    pedido: [
+      { valor: 'trabalhado', rotulo: 'Cumpri o aviso' },
+      { valor: 'nao-cumprido', rotulo: 'Não cumpri' },
+      { valor: 'indenizado', rotulo: 'A empresa dispensou' },
+    ],
+    'justa-causa': [],
+  };
+
+  const AJUDA_AVISO: Partial<Record<Motivo, Partial<Record<Aviso, string>>>> = {
+    'sem-justa-causa': {
+      indenizado: 'A empresa paga os dias de aviso sem você trabalhar.',
+      trabalhado: 'Você trabalhou 30 dias. Os dias extras por tempo de casa são pagos à parte.',
+    },
+    acordo: {
+      indenizado: 'No acordo, o aviso indenizado é pago pela metade.',
+      trabalhado: 'Você trabalhou 30 dias. Metade dos dias extras por tempo de casa é paga à parte.',
+    },
+    pedido: {
+      trabalhado: 'Os 30 dias trabalhados entram no saldo de salário.',
+      'nao-cumprido': 'A empresa pode descontar 30 dias de salário.',
+      indenizado: 'Sem desconto e sem pagamento de aviso.',
+    },
+  };
+
+  function lerMoeda(v: string): number | null {
+    const limpo = v.replace(/[^\d,.-]/g, '').trim();
+    if (!limpo) return null;
+    // "3.500,50" ou "3500,50" ou "3500.50"
+    const normal = limpo.includes(',') ? limpo.replace(/\./g, '').replace(',', '.') : limpo;
+    const n = Number(normal);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function formatarCampoMoeda(input: HTMLInputElement) {
+    const n = lerMoeda(input.value);
+    if (n !== null) input.value = n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function motivoAtual(): Motivo {
+    return (form.elements.namedItem('motivo') as RadioNodeList).value as Motivo;
+  }
+
+  function montarOpcoesAviso() {
+    const motivo = motivoAtual();
+    const grupo = $('grupo-aviso');
+    const caixa = $('opcoes-aviso');
+    const anterior = (form.elements.namedItem('aviso') as RadioNodeList | null)?.value;
+    const opcoes = OPCOES_AVISO[motivo];
+    grupo.hidden = opcoes.length === 0;
+    caixa.className = `segmentos ${opcoes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`;
+    caixa.replaceChildren(
+      ...opcoes.map((o, i) => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'aviso';
+        input.value = o.valor;
+        input.checked = anterior ? o.valor === anterior : i === 0;
+        label.append(input, o.rotulo);
+        return label;
+      }),
+    );
+    if (opcoes.length && !caixa.querySelector('input:checked')) (caixa.querySelector('input') as HTMLInputElement).checked = true;
+    atualizarAjudaAviso();
+  }
+
+  function atualizarAjudaAviso() {
+    const aviso = (form.elements.namedItem('aviso') as RadioNodeList | null)?.value as Aviso | undefined;
+    $('aviso-ajuda').textContent = (aviso && AJUDA_AVISO[motivoAtual()]?.[aviso]) || '';
+  }
+
+  function linhaTabela(l: Linha, negativo: boolean) {
+    const tr = document.createElement('tr');
+    tr.className = 'border-b border-linha align-top';
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.className = 'py-2.5 pr-4 text-left font-normal';
+    const nome = document.createElement('span');
+    nome.className = 'block text-tinta';
+    nome.textContent = l.descricao;
+    const det = document.createElement('span');
+    det.className = 'block text-xs text-cinza';
+    det.textContent = l.detalhe;
+    th.append(nome, det);
+    const td = document.createElement('td');
+    td.className = `num py-2.5 text-right whitespace-nowrap ${negativo ? 'text-vermelho' : ''}`;
+    td.textContent = (negativo ? '− ' : '') + brl.format(l.valor);
+    tr.append(th, td);
+    return tr;
+  }
+
+  function cabecalhoDescontos() {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.colSpan = 2;
+    th.className = 'pb-1 pt-5 text-left text-xs font-medium uppercase tracking-[0.06em] text-cinza';
+    th.textContent = 'Descontos';
+    tr.append(th);
+    return tr;
+  }
+
+  function itemFgts(rotulo: string, valor: string, destaque = false) {
+    const div = document.createElement('div');
+    div.className = `flex justify-between gap-4 ${destaque ? 'border-t border-linha-forte pt-2 mt-2 font-medium text-tinta' : 'text-grafite'}`;
+    const dt = document.createElement('dt');
+    dt.textContent = rotulo;
+    const dd = document.createElement('dd');
+    dd.className = 'num';
+    dd.textContent = valor;
+    div.append(dt, dd);
+    return div;
+  }
+
+  function calcular() {
+    const dados = new FormData(form);
+    const salario = lerMoeda(String(dados.get('salario') ?? '')) ?? 0;
+    const admissao = String(dados.get('admissao') ?? '');
+    const saida = String(dados.get('saida') ?? '');
+
+    const vazio = !salario || !admissao || !saida;
+    $('estado-vazio').hidden = !vazio;
+    $('detalhes').hidden = vazio;
+    if (vazio) {
+      $('total-liquido').textContent = 'R$ —';
+      $('estado-vazio').textContent = 'Preencha o salário e as duas datas. O cálculo aparece aqui, item por item.';
+      return;
+    }
+
+    const r = calcularRescisao({
+      salario,
+      admissao,
+      saida,
+      motivo: motivoAtual(),
+      aviso: ((dados.get('aviso') as Aviso | null) ?? 'trabalhado'),
+      feriasVencidas: Number(dados.get('vencidas') ?? 0),
+      dependentes: Math.max(0, Math.floor(Number(dados.get('dependentes') ?? 0)) || 0),
+      saldoFgts: lerMoeda(String(dados.get('fgts') ?? '')),
+      adiantamento13: lerMoeda(String(dados.get('adiantamento') ?? '')) ?? 0,
+    });
+
+    if ('erro' in r) {
+      $('total-liquido').textContent = 'R$ —';
+      $('estado-vazio').textContent = r.erro;
+      $('estado-vazio').hidden = false;
+      $('detalhes').hidden = true;
+      return;
+    }
+
+    $('total-liquido').textContent = brl.format(r.liquido);
+    $('linhas-proventos').replaceChildren(...r.proventos.map((l) => linhaTabela(l, false)));
+    $('total-proventos').textContent = brl.format(r.totalProventos);
+    $('linhas-descontos').replaceChildren(
+      ...(r.descontos.length ? [cabecalhoDescontos(), ...r.descontos.map((l) => linhaTabela(l, true))] : []),
+    );
+
+    const f = r.fgts;
+    $('fgts-nota').textContent = f.saldoInformado ? '' : 'saldo estimado';
+    const itens = [
+      itemFgts(f.saldoInformado ? 'Saldo informado' : 'Saldo estimado', brl.format(f.saldo)),
+      itemFgts('Depósito da rescisão', brl.format(f.depositoRescisao)),
+    ];
+    if (f.percentualMulta > 0) itens.push(itemFgts(`Multa de ${pct(f.percentualMulta)}`, brl.format(f.multa)));
+    itens.push(
+      f.percentualSaque > 0
+        ? itemFgts(f.percentualSaque < 1 ? `Pode sacar (até ${pct(f.percentualSaque)} + multa)` : 'Pode sacar', brl.format(f.sacavel), true)
+        : itemFgts('Pode sacar agora', 'R$ 0,00', true),
+    );
+    $('linhas-fgts').replaceChildren(...itens);
+
+    const obs: string[] = [];
+    const anos = r.info.anosDeCasa;
+    obs.push(`${anos} ${anos === 1 ? 'ano completo' : 'anos completos'} de empresa.`);
+    if (motivoAtual() === 'sem-justa-causa' || motivoAtual() === 'acordo') {
+      obs.push(`Aviso prévio de ${r.info.diasAviso} dias. Data projetada do fim do contrato: ${formatarData(r.info.dataProjetada)}.`);
+    }
+    if (r.info.seguroDesemprego) obs.push('Pode ter direito ao seguro-desemprego, se cumprir o tempo mínimo de trabalho exigido.');
+    if (f.percentualSaque === 0) obs.push('O FGTS fica na conta e pode ser sacado em outras situações, como compra da casa própria.');
+    $('observacoes').replaceChildren(
+      ...obs.map((t) => {
+        const li = document.createElement('li');
+        li.textContent = t;
+        return li;
+      }),
+    );
+  }
+
+  // Eventos
+  form.addEventListener('input', (ev) => {
+    const alvo = ev.target as HTMLInputElement;
+    if (alvo.name === 'motivo') montarOpcoesAviso();
+    if (alvo.name === 'aviso') atualizarAjudaAviso();
+    calcular();
+  });
+  form.addEventListener('submit', (ev) => ev.preventDefault());
+  for (const id of ['salario', 'fgts', 'adiantamento']) {
+    $<HTMLInputElement>(id).addEventListener('blur', (ev) => formatarCampoMoeda(ev.target as HTMLInputElement));
+  }
+
+  // Data de saída padrão: hoje
+  const saidaInput = $<HTMLInputElement>('saida');
+  if (!saidaInput.value) {
+    const hoje = new Date();
+    saidaInput.value = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+  }
+
+  montarOpcoesAviso();
+  calcular();
+</script>
