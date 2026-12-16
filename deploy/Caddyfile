@@ -22,3 +22,16 @@ ferramentas.canivetin.com.br {
 analytics.canivetin.com.br {
 	reverse_proxy 127.0.0.1:8081
 }
+
+# Domínio raiz. O AdSense procura o ads.txt em canivetin.com.br/ads.txt,
+# então ele é servido aqui; o resto vai pro site de ferramentas.
+# Precisa de registro A para @ e www apontando pro IP da VM.
+canivetin.com.br, www.canivetin.com.br {
+	handle /ads.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond "google.com, pub-2175379835751281, DIRECT, f08c50e9c3d5d3a5" 200
+	}
+	handle {
+		redir https://ferramentas.canivetin.com.br{uri} 302
+	}
+}
