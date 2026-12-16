@@ -14,8 +14,8 @@ export const ADSENSE_CLIENT: string | null = env === 'off' ? null : env || 'ca-p
  * Nada de anúncios automáticos, âncora, vinheta ou entre o formulário e o resultado.
  */
 export const BLOCOS = {
-  meio: '',
-  topo: '',
+  meio: '1981445163',
+  topo: '1981445163',
 } as const satisfies Record<string, string>;
 
 export type PosicaoAnuncio = keyof typeof BLOCOS;
