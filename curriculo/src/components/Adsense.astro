@@ -1,0 +1,7 @@
+---
+/** Script do AdSense no <head>. Também serve pra o Google verificar o site. */
+import { ADSENSE_CLIENT } from '../data/anuncios';
+---
+{ADSENSE_CLIENT && (
+  <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous"></script>
+)}
