@@ -1,0 +1,81 @@
+---
+import Guia from '../layouts/Guia.astro';
+import Tabela from '../components/Tabela.astro';
+import { calcularDecimo, type ResultadoDecimo } from '../../../src/lib/ferias';
+import { ANO_TABELAS, SALARIO_MINIMO } from '../../../src/lib/tabelas-2026';
+import { brl } from '../../../src/lib/ui';
+
+const dt = (salario: number, meses = 12, mediaVariaveis = 0) =>
+  calcularDecimo({ salario, meses, mediaVariaveis, dependentes: 0 }) as ResultadoDecimo;
+const linhas = [SALARIO_MINIMO, 2500, 3500, 4500, 6000, 8000, 10000].map((s) => {
+  const r = dt(s);
+  return [brl.format(s), brl.format(r.primeiraParcela), brl.format(r.inss), brl.format(r.irrf), brl.format(r.segundaParcela)];
+});
+const e = dt(3500);
+const novo = dt(3000, 5);
+const media = dt(3000, 12, 400);
+
+const faq = [
+  { pergunta: 'A empresa pode pagar o 13º em uma parcela só?', resposta: 'Os prazos da lei são até 30 de novembro pra primeira metade e até 20 de dezembro pro restante. Se a empresa paga tudo de uma vez, precisa ser até o primeiro prazo. Pagar o total só em dezembro descumpre a regra.' },
+  { pergunta: 'Posso receber a 1ª parcela nas férias?', resposta: 'Pode, se pedir em janeiro do mesmo ano. A empresa então paga metade do 13º junto com as férias. Lembre de que ela não virá de novo em novembro.' },
+  { pergunta: 'Faltei alguns dias. Perco o 13º?', resposta: 'Você perde 1/12 só nos meses em que trabalhou menos de 15 dias por faltas sem justificativa. Faltas com atestado não contam contra você.' },
+  { pergunta: 'Fui demitido em agosto. Tenho direito?', resposta: 'Sim, proporcional aos meses do ano, e ele vem na rescisão. A exceção é a justa causa, em que o 13º proporcional não é pago.' },
+];
+---
+<Guia
+  slug="segunda-parcela-decimo-terceiro"
+  title={`2ª parcela do 13º menor: descontos e tabela de ${ANO_TABELAS} | Canivetin`}
+  description="Entenda por que a segunda parcela do 13º vem menor, com tabela por salário, prazos, cálculo proporcional e como conferir o recibo."
+  h1="Por que a segunda parcela do 13º vem menor"
+  lead="A primeira metade sai sem desconto nenhum. A segunda paga o INSS e o imposto das duas."
+  revisado="2026-12-26"
+  faq={faq}
+  fontes={['decimo', 'inss', 'irrf', 'reducaoIr']}
+>
+  <h2>A conta, com um exemplo</h2>
+  <p>Quem ganha R$ 3.500 e trabalhou o ano todo tem 13º bruto de R$ 3.500. Ele é pago assim:</p>
+  <ul>
+    <li><strong>1ª parcela:</strong> metade do valor, {brl.format(e.primeiraParcela)}, sem desconto.</li>
+    <li><strong>2ª parcela:</strong> a outra metade, menos {brl.format(e.inss)} de INSS calculado sobre os R$ 3.500 inteiros. Sobram <strong>{brl.format(e.segundaParcela)}</strong>.</li>
+  </ul>
+  <p>Você não perdeu dinheiro na segunda parcela. Se o desconto fosse dividido, cada uma seria de {brl.format(e.liquidoTotal / 2)}. A lei só concentra tudo no fim.</p>
+
+  <h2>Quanto vem em cada parcela</h2>
+  <p>Valores de {ANO_TABELAS} pra quem trabalhou os 12 meses, sem dependentes:</p>
+  <Tabela num cabecalho={['Salário', '1ª parcela', 'INSS', 'Imposto de renda', '2ª parcela']} linhas={linhas} />
+  <p>
+    Quem ganha R$ 8.000 recebe na segunda parcela pouco mais que a metade da primeira. Se você conta com esse dinheiro pras despesas de janeiro, use a última coluna, e não a metade do salário.
+  </p>
+
+  <h2>O imposto do 13º é separado</h2>
+  <p>
+    O 13º não se soma ao salário de dezembro pra calcular o imposto de renda. Ele tem uma conta própria, com tributação exclusiva na fonte. Isso traz duas consequências:
+  </p>
+  <ul>
+    <li>Receber salário e 13º no mesmo mês não empurra você pra uma faixa maior.</li>
+    <li>O imposto pago sobre o 13º não volta na restituição, porque não entra no ajuste anual.</li>
+  </ul>
+  <p>A redução de imposto da Lei 15.270, que vale pra rendimentos de até R$ 7.350, também se aplica ao 13º.</p>
+
+  <h2>Quem não trabalhou o ano inteiro</h2>
+  <p>
+    Cada mês com pelo menos 15 dias de trabalho vale 1/12. Quem entrou em 10 de agosto trabalhou 22 dias naquele mês, então conta agosto, setembro, outubro, novembro e dezembro: 5/12.
+  </p>
+  <p>
+    Com salário de R$ 3.000, o bruto é de {brl.format(novo.bruto)}. Vêm {brl.format(novo.primeiraParcela)} na primeira parcela e {brl.format(novo.segundaParcela)} na segunda. Quem entrou no dia 20 de agosto perde aquele mês, porque trabalhou só 12 dias.
+  </p>
+
+  <h2>Horas extras e comissões aumentam o 13º</h2>
+  <p>
+    A média do que você recebeu de variável no ano entra na base. Salário de R$ 3.000 com média de R$ 400 em horas extras gera um 13º de {brl.format(media.bruto)}. Como dezembro ainda não terminou quando a segunda parcela é paga, algumas empresas acertam a diferença até janeiro.
+  </p>
+
+  <h2>Como conferir o seu</h2>
+  <ol>
+    <li>Conte os meses com 15 dias ou mais de trabalho no ano.</li>
+    <li>Divida o salário de dezembro por 12 e multiplique pelos meses. Some a média das variáveis.</li>
+    <li>Tire o INSS e o imposto do total, não de cada parcela.</li>
+    <li>Subtraia o que você já recebeu na primeira parcela. O resto é a segunda.</li>
+  </ol>
+  <p>Teve aumento entre uma parcela e outra? A segunda precisa corrigir a primeira, porque o 13º é calculado sobre o salário de dezembro.</p>
+</Guia>

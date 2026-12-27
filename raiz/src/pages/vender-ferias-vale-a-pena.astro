@@ -1,0 +1,80 @@
+---
+import Guia from '../layouts/Guia.astro';
+import Tabela from '../components/Tabela.astro';
+import { calcularFerias, type ResultadoFerias } from '../../../src/lib/ferias';
+import { brl } from '../../../src/lib/ui';
+
+const f = (salario: number, vende: boolean) =>
+  calcularFerias({ salario, mediaVariaveis: 0, dias: vende ? 20 : 30, venderDias: vende, adiantar13: false, dependentes: 0 }) as ResultadoFerias;
+const S = 3000;
+const inteiras = f(S, false);
+const vendidas = f(S, true);
+const dezDias = S / 3;
+const linhas = [
+  ['Férias', brl.format(inteiras.ferias), brl.format(vendidas.ferias)],
+  ['Terço das férias', brl.format(inteiras.terco), brl.format(vendidas.terco)],
+  ['Abono dos 10 dias', brl.format(0), brl.format(vendidas.abono)],
+  ['Terço do abono', brl.format(0), brl.format(vendidas.tercoAbono)],
+  ['Total do recibo de férias', brl.format(inteiras.bruto), brl.format(vendidas.bruto)],
+  ['Salário dos 10 dias trabalhados', brl.format(0), brl.format(dezDias)],
+  ['Total bruto', brl.format(inteiras.bruto), brl.format(vendidas.bruto + dezDias)],
+];
+const outros = [2000, 3000, 5000, 8000].map((s) => [brl.format(s), brl.format(f(s, true).abono + f(s, true).tercoAbono), brl.format(s / 3)]);
+
+const faq = [
+  { pergunta: 'A empresa pode me obrigar a vender férias?', resposta: 'Não. Converter 10 dias em dinheiro é uma escolha do empregado. Se você pedir no prazo, a empresa também não pode negar.' },
+  { pergunta: 'Posso vender mais de 10 dias?', resposta: 'Não. O limite é um terço do período a que você tem direito. Quem tem 30 dias vende no máximo 10. Vender tudo e continuar trabalhando é irregular.' },
+  { pergunta: 'Até quando posso pedir?', resposta: 'Até 15 dias antes de completar o período aquisitivo, que é cada ano de trabalho contado da admissão. Depois disso, a empresa pode aceitar, mas não é obrigada.' },
+  { pergunta: 'Vendi 10 dias. Ainda posso dividir os outros 20?', resposta: 'Pode, se você e a empresa concordarem. Um dos períodos precisa ter pelo menos 14 dias corridos e nenhum pode ter menos de 5, então 14 mais 6 funciona.' },
+];
+---
+<Guia
+  slug="vender-ferias-vale-a-pena"
+  title="Vender 10 dias de férias vale a pena? Veja a conta | Canivetin"
+  description="Compare tirar 30 dias de férias com vender 10: quanto entra a mais de verdade, o que tem desconto, o prazo pra pedir e quando compensa."
+  h1="Vender 10 dias de férias vale a pena?"
+  lead="O recibo mostra um abono com terço, e parece muito. A conta completa mostra que o ganho real são 10 dias de salário."
+  revisado="2026-12-26"
+  faq={faq}
+  fontes={['clt', 'inss', 'irrf']}
+>
+  <h2>As duas opções lado a lado</h2>
+  <p>Salário de {brl.format(S)}, sem horas extras nem comissões, com valores antes dos descontos:</p>
+  <Tabela num cabecalho={['', 'Descansar 30 dias', 'Descansar 20 e vender 10']} linhas={linhas} />
+  <p>
+    O total do recibo é igual: <strong>{brl.format(inteiras.bruto)}</strong> nos dois casos. A diferença aparece fora dele. Quem vende trabalha 10 dias que seriam de folga e recebe o salário deles normalmente. O ganho é de <strong>{brl.format(dezDias)}</strong>, um terço do salário.
+  </p>
+
+  <h2>Por que parece que o ganho é maior</h2>
+  <p>
+    O recibo traz {brl.format(vendidas.abono)} de abono e {brl.format(vendidas.tercoAbono)} de terço, somando {brl.format(vendidas.abono + vendidas.tercoAbono)}. Só que o terço sobre os 30 dias você receberia de qualquer jeito. E os {brl.format(vendidas.abono)} ocupam o lugar da parte das férias que deixou de ser paga.
+  </p>
+  <Tabela num cabecalho={['Salário', 'Abono + terço no recibo', 'Ganho real bruto']} linhas={outros} />
+
+  <h2>O desconto menor é uma vantagem pequena</h2>
+  <p>
+    O abono e o terço dele não pagam INSS nem imposto de renda. No recibo do exemplo, o INSS cai de {brl.format(inteiras.inss)} pra {brl.format(vendidas.inss)}, e o líquido sobe de {brl.format(inteiras.liquido)} pra <strong>{brl.format(vendidas.liquido)}</strong>. Em troca, os 10 dias trabalhados entram na folha com os descontos normais.
+  </p>
+  <p>Em salários mais altos, a parte isenta pesa mais, porque férias e terço somados podem cair numa faixa maior do imposto.</p>
+
+  <h2>Quando compensa</h2>
+  <ul>
+    <li><strong>Pra quitar dívida cara.</strong> Trocar 10 dias de folga por uma parcela a menos do cartão ou do cheque especial costuma valer.</li>
+    <li><strong>Se 20 dias bastam.</strong> Quem não tem viagem marcada nem filho em férias escolares sente menos a troca.</li>
+  </ul>
+  <h2>Quando não compensa</h2>
+  <ul>
+    <li><strong>Se você está esgotado.</strong> São 10 dias de descanso por um terço do salário, e a próxima folga longa pode demorar um ano.</li>
+    <li><strong>Se dá pra ganhar mais no período.</strong> Um freela ou um trabalho temporário pode render mais que {brl.format(dezDias / 10)} por dia, que é o valor da diária neste exemplo. Veja antes se o seu contrato permite.</li>
+    <li><strong>Se o dinheiro é pra cobrir o mês seguinte.</strong> Férias são salário adiantado. No fim do mês de descanso vem pouco ou nada, com ou sem venda.</li>
+  </ul>
+
+  <h2>Como pedir</h2>
+  <ol>
+    <li>Ache a data em que completa mais um ano de empresa.</li>
+    <li>Peça por escrito, pelo menos 15 dias antes dela, dizendo que quer converter um terço das férias em abono pecuniário.</li>
+    <li>Guarde a confirmação do RH.</li>
+    <li>Confira se o pagamento caiu até 2 dias antes do início do descanso.</li>
+  </ol>
+  <p>As férias não podem começar nos dois dias que antecedem feriado ou o descanso semanal. Se a sua folga é no domingo, uma data de início na sexta ou no sábado precisa ser corrigida.</p>
+</Guia>

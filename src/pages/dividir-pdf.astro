@@ -81,6 +81,39 @@ const faq = [
     <li><strong>Todas separadas:</strong> uma página por arquivo, num .zip.</li>
   </ul>
   <p>As páginas são copiadas sem conversão, então o texto continua selecionável e a qualidade não muda.</p>
+
+  <h2>Exemplos de intervalos</h2>
+  <p>Num PDF de 12 páginas, com a opção de um arquivo por intervalo:</p>
+  <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <table class="my-5 w-full min-w-[26rem] text-sm">
+      <thead><tr class="border-b border-tinta text-left"><th class="py-2 pr-4 font-medium text-tinta">Você escreve</th><th class="py-2 font-medium text-tinta">O que sai</th></tr></thead>
+      <tbody class="[&>tr]:border-b [&>tr]:border-linha [&_td]:py-2 [&_td]:pr-4">
+        <tr><td class="num text-tinta">1-4, 5-12</td><td>Dois PDFs, um com 4 e outro com 8 páginas</td></tr>
+        <tr><td class="num text-tinta">-3</td><td>Um PDF com as páginas 1, 2 e 3</td></tr>
+        <tr><td class="num text-tinta">10-</td><td>Um PDF com as páginas 10, 11 e 12</td></tr>
+        <tr><td class="num text-tinta">2, 7</td><td>Dois PDFs de uma página cada</td></tr>
+        <tr><td class="num text-tinta">7, 2</td><td>Com "juntar todos" marcado, um PDF com a página 7 antes da 2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Conta a posição da página no arquivo, não o número impresso no rodapé. Num livro com capa e sumário, a página impressa como 1 pode ser a quinta do PDF. As miniaturas mostram a posição certa.
+  </p>
+
+  <h2>Quando dividir resolve</h2>
+  <ul>
+    <li><strong>Só uma parte interessa:</strong> mande a página do comprovante em vez do extrato inteiro, que mostra o resto da sua vida financeira.</li>
+    <li><strong>O site pede um arquivo por documento:</strong> um escaneamento único com RG, CPF e comprovante vira três PDFs.</li>
+    <li><strong>O arquivo não passa no e-mail:</strong> dividir em duas ou três partes contorna o limite do anexo.</li>
+  </ul>
+
+  <h2>Se o arquivo dividido continuar pesado</h2>
+  <p>
+    Cada parte leva as imagens e as fontes que as páginas dela usam. Por isso uma única página escaneada em alta resolução pode ter vários megabytes, e a metade das páginas nem sempre pesa a metade. Nesse caso o peso está na imagem. Converta a página em <a href="/pdf-para-imagem">PDF para imagem</a> na resolução média e monte de novo em <a href="/imagem-para-pdf">imagens para PDF</a>, sabendo que o texto deixa de ser selecionável.
+  </p>
+  <p>
+    Documento com assinatura digital também pede cuidado: ao separar as páginas, a assinatura perde a validade. Guarde e envie o arquivo original quando ela for exigida.
+  </p>
 </Ferramenta>
 
 <script>

@@ -70,11 +70,47 @@ const faq = [
   </div>
 
   <h2>Como converter PDF em imagem</h2>
-  <p>
-    Escolha o PDF, o formato e a resolução. Se quiser só algumas páginas, escreva quais. Ao clicar em converter, cada página é desenhada como imagem e baixada. Com mais de uma página, tudo vem num .zip.
-  </p>
+  <ol>
+    <li>Escolha o PDF. As miniaturas mostram as primeiras páginas, até a 60ª.</li>
+    <li>Escolha JPG ou PNG e a resolução.</li>
+    <li>Se quiser só algumas páginas, escreva quais, como 1-3, 5.</li>
+    <li>Clique em converter. Uma página baixa direto como imagem; com mais de uma, tudo vem num .zip.</li>
+  </ol>
   <p>
     Útil pra postar um comprovante em rede social, colocar uma página de relatório numa apresentação ou mandar uma página de documento por mensagem sem a pessoa precisar abrir um PDF.
+  </p>
+
+  <h2>Que tamanho a imagem fica</h2>
+  <p>A resolução em dpi diz quantos pixels cada polegada da página recebe. Numa página A4:</p>
+  <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <table class="my-5 w-full min-w-[28rem] text-sm">
+      <thead><tr class="border-b border-tinta text-left"><th class="py-2 pr-4 font-medium text-tinta">Resolução</th><th class="py-2 pr-4 font-medium text-tinta">Pixels</th><th class="py-2 font-medium text-tinta">Bom pra</th></tr></thead>
+      <tbody class="[&>tr]:border-b [&>tr]:border-linha [&_td]:py-2 [&_td]:pr-4">
+        <tr><td class="text-tinta">Tela, 96 dpi</td><td class="num">794 × 1123</td><td>Prévia rápida e páginas com letra grande</td></tr>
+        <tr><td class="text-tinta">Média, 150 dpi</td><td class="num">1240 × 1754</td><td>Mensagem, e-mail e apresentação</td></tr>
+        <tr><td class="text-tinta">Alta, 300 dpi</td><td class="num">2480 × 3508</td><td>Impressão e leitura de letra pequena</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Dobrar o dpi multiplica os pixels por quatro, e o arquivo cresce junto. Se o PDF já é um escaneamento de baixa qualidade, a opção alta não recupera detalhe: ela só aumenta o arquivo.
+  </p>
+
+  <h2>JPG ou PNG na prática</h2>
+  <ul>
+    <li><strong>Contrato, boleto, planilha:</strong> PNG. As letras ficam limpas, sem a sujeira que o JPG deixa em volta do texto.</li>
+    <li><strong>Catálogo, cardápio, página com foto:</strong> JPG. O arquivo sai bem menor e a diferença quase não aparece.</li>
+    <li><strong>Formulário que só aceita um formato:</strong> use o que ele pede. JPG é o mais aceito.</li>
+  </ul>
+
+  <h2>Letra borrada no WhatsApp</h2>
+  <p>
+    O WhatsApp comprime as fotos enviadas na conversa, e o texto pequeno sofre com isso. Mande a imagem como documento, pelo clipe, pra ela chegar sem alteração. Em boleto, envie também o código de barras em texto, porque a leitura pela câmera falha quando a imagem perde nitidez.
+  </p>
+
+  <h2>O que a conversão tira do arquivo</h2>
+  <p>
+    A imagem não guarda texto selecionável, links nem assinatura digital. Isso ajuda quando você não quer que copiem o texto com facilidade, mas não serve como cópia oficial. Guarde o PDF original. Pra só tirar páginas mantendo o formato, use <a href="/dividir-pdf">dividir PDF</a>.
   </p>
 </Ferramenta>
 

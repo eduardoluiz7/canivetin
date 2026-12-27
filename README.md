@@ -12,13 +12,21 @@ Calculadoras e ferramentas de PDF e imagem, grátis e sem cadastro, em [ferramen
 
 Tudo roda no navegador: pdf-lib para editar PDFs, PDF.js para desenhar as páginas, heic2any para HEIC.
 
+## Domínio raiz e guias
+
+A pasta [`raiz/`](raiz/) é o site de canivetin.com.br: home, guias, sobre, contato e privacidade. Ela não tem `package.json`: usa as dependências, os cálculos e os componentes daqui.
+
+- Os valores dos exemplos são calculados no build com `src/lib/`. Mudou a tabela do ano, os exemplos mudam junto.
+- Os guias ficam listados em `src/data/guias.ts` e as leis citadas em `src/data/fontes.ts`.
+- `npm run dev:raiz` abre só esse site. `npm run build` gera os dois.
+
 ## Rodando
 
 ```bash
 npm install
 npm run dev     # http://localhost:4321
 npm test        # testes dos cálculos
-npm run build   # site estático em dist/
+npm run build   # sites estáticos em dist/ e raiz/dist/
 ```
 
 ## Estrutura

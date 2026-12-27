@@ -1,0 +1,100 @@
+---
+import Guia from '../layouts/Guia.astro';
+import Tabela from '../components/Tabela.astro';
+import { calcularSalario } from '../../../src/lib/salario';
+import { calcularFerias, calcularDecimo, type ResultadoDecimo, type ResultadoFerias } from '../../../src/lib/ferias';
+import { FGTS_ALIQUOTA, SALARIO_MINIMO } from '../../../src/lib/tabelas-2026';
+import { brl } from '../../../src/lib/ui';
+
+const CONTADOR = 300;
+const SIMPLES = 0.06;
+const inssSocio = SALARIO_MINIMO * 0.11;
+
+function pacote(salario: number) {
+  const mes = calcularSalario({ bruto: salario, dependentes: 0, valeTransporte: false, outrosDescontos: 0 }).liquido;
+  const ferias = (calcularFerias({ salario, mediaVariaveis: 0, dias: 30, venderDias: false, adiantar13: false, dependentes: 0 }) as ResultadoFerias).liquido;
+  const decimo = (calcularDecimo({ salario, mediaVariaveis: 0, meses: 12, dependentes: 0 }) as ResultadoDecimo).liquidoTotal;
+  // 12 salários (um deles nas férias), o terço e o 13º.
+  const fgts = FGTS_ALIQUOTA * salario * (12 + 1 / 3 + 1);
+  const ano = mes * 11 + ferias + decimo + fgts;
+  const nota = (ano / 12 + CONTADOR + inssSocio) / (1 - SIMPLES);
+  return { mes, ferias, decimo, fgts, ano, nota, semFerias: (nota * 12) / 11 };
+}
+const S = 6000;
+const p = pacote(S);
+const linhas = [
+  ['11 salários líquidos', brl.format(p.mes * 11)],
+  ['Férias com o terço, líquidas', brl.format(p.ferias)],
+  ['13º líquido', brl.format(p.decimo)],
+  ['FGTS depositado', brl.format(p.fgts)],
+  ['Total no ano', brl.format(p.ano)],
+  ['Média por mês', brl.format(p.ano / 12)],
+];
+const comparacao = [3000, 4500, 6000, 8000].map((s) => {
+  const x = pacote(s);
+  return [brl.format(s), brl.format(x.nota), brl.format(x.semFerias), `${(x.semFerias / s).toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}×`];
+});
+
+const faq = [
+  { pergunta: 'Posso ser PJ como MEI?', resposta: 'Só se a sua atividade estiver na lista permitida e o faturamento couber no limite, de R$ 81 mil em 2026 e R$ 110 mil em 2027. Muitas profissões regulamentadas e de tecnologia ficam de fora e precisam abrir uma microempresa.' },
+  { pergunta: 'PJ que cumpre horário e tem chefe é legal?', resposta: 'Se há pessoalidade, rotina, salário e subordinação, a relação pode ser reconhecida como emprego na Justiça, seja qual for o nome do contrato. O assunto tem decisões divergentes, então procure um advogado se for o seu caso.' },
+  { pergunta: 'O PJ pode combinar férias e 13º no contrato?', resposta: 'Pode negociar pausas remuneradas, bônus e multa por encerramento. Não são direitos automáticos: só valem se estiverem escritos no contrato.' },
+  { pergunta: 'E a aposentadoria?', resposta: 'O INSS do sócio incide sobre o pró-labore. Quem retira só um salário mínimo contribui sobre ele e tende a receber benefícios nesse valor. Guarde a diferença por conta própria.' },
+];
+---
+<Guia
+  slug="clt-ou-pj"
+  title="CLT ou PJ: quanto a proposta PJ precisa pagar pra compensar | Canivetin"
+  description="Transforme um salário CLT no valor PJ equivalente, somando 13º, férias, FGTS, impostos e contador. Tabela para salários de R$ 3 mil a R$ 8 mil."
+  h1="CLT ou PJ: quanto a proposta precisa pagar"
+  lead="Comparar o salário bruto com o valor da nota engana. Primeiro some tudo o que a CLT paga no ano, depois veja quanto o PJ precisa faturar pra empatar."
+  revisado="2026-12-26"
+  faq={faq}
+  fontes={['clt', 'fgts', 'inss', 'irrf', 'reducaoIr', 'mei']}
+>
+  <h2>Quanto vale um salário CLT no ano</h2>
+  <p>Quem ganha {brl.format(S)} registrado vê {brl.format(p.mes)} na conta por mês. Mas o ano inteiro soma mais:</p>
+  <Tabela num cabecalho={['Item', 'Valor']} linhas={linhas} />
+  <p>O pacote equivale a <strong>{brl.format(p.ano / 12)}</strong> por mês, e não a {brl.format(p.mes)}. Ainda faltam os benefícios, que entram mais adiante.</p>
+
+  <h2>Quanto o PJ precisa faturar pra empatar</h2>
+  <p>Usamos uma empresa pequena de serviços, com estas premissas:</p>
+  <ul>
+    <li>Simples Nacional a 6%, a alíquota inicial do Anexo III.</li>
+    <li>Contador a {brl.format(CONTADOR)} por mês.</li>
+    <li>INSS de 11% sobre um pró-labore de um salário mínimo, {brl.format(inssSocio)}.</li>
+  </ul>
+  <Tabela num cabecalho={['Salário CLT', 'PJ faturando 12 meses', 'PJ parando 1 mês', 'Em relação ao CLT']} linhas={comparacao} />
+  <p>
+    A terceira coluna é a comparação mais justa, porque o CLT recebe durante as férias e o PJ normalmente não. Pra trocar {brl.format(S)} registrados sem perder renda, a nota precisa ser de pelo menos <strong>{brl.format(p.semFerias)}</strong> por mês.
+  </p>
+  <p>
+    Esse é o empate, não uma boa proposta. O PJ ainda assume o risco de ficar sem contrato de um dia pro outro.
+  </p>
+
+  <h2>O que somar no seu caso</h2>
+  <ul>
+    <li><strong>Benefícios:</strong> plano de saúde, vale-refeição, seguro de vida e auxílio-creche. Pergunte quanto custaria contratar cada um por conta própria e some à nota.</li>
+    <li><strong>Equipamento:</strong> computador, internet, software e cadeira podem virar custo seu.</li>
+    <li><strong>Proteção na saída:</strong> o CLT demitido tem aviso, multa de 40% do FGTS e seguro-desemprego. O PJ tem o que o contrato disser.</li>
+    <li><strong>Doença:</strong> sem trabalhar, o PJ não fatura. O auxílio do INSS segue a contribuição sobre o pró-labore.</li>
+  </ul>
+  <p>
+    Um exemplo: se o plano de saúde custa R$ 600 e o vale-refeição era de R$ 700, a proposta equivalente sobe R$ 1.300, mais o imposto sobre esse valor.
+  </p>
+
+  <h2>Cuidado com a alíquota do Simples</h2>
+  <p>
+    Nem todo serviço paga 6%. Atividades como consultoria, engenharia e várias áreas de tecnologia podem cair no Anexo V, que começa em 15,5%. Elas voltam pro Anexo III quando a folha, incluindo o pró-labore, chega a 28% do faturamento, regra conhecida como fator R. Só que um pró-labore maior paga mais INSS e pode pagar imposto de renda. Peça a um contador a conta com a sua atividade antes de aceitar.
+  </p>
+
+  <h2>Perguntas pra fazer antes de aceitar</h2>
+  <ol>
+    <li>Há prazo mínimo de contrato e aviso pra encerrar? De quantos dias?</li>
+    <li>Posso tirar pausas? Elas são pagas?</li>
+    <li>O valor tem reajuste anual? Por qual índice?</li>
+    <li>Posso atender outros clientes?</li>
+    <li>Quem paga equipamento, viagem e software?</li>
+  </ol>
+  <p>Se as respostas forem "não" e a rotina for igual à de um empregado, a empresa quer um CLT pagando como PJ. Esse é um bom argumento pra pedir o registro ou um valor bem acima do empate.</p>
+</Guia>
