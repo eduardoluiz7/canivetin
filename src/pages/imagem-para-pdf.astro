@@ -12,7 +12,7 @@ const faq = [
   {
     pergunta: 'A imagem perde qualidade?',
     resposta:
-      'JPG e PNG entram no PDF do jeito que estão, sem recompressão. Os outros formatos são convertidos pra JPG em alta qualidade.',
+      'JPG e PNG entram no PDF do jeito que estão, sem recompressão. Fotos que o celular salvou giradas e os outros formatos são regravados em JPG de alta qualidade, com perda que não se nota.',
   },
   {
     pergunta: 'Qual tamanho de página escolher?',
@@ -91,7 +91,7 @@ const faq = [
 
   <h2>O PDF ficou grande demais?</h2>
   <p>
-    JPG e PNG entram no PDF sem recompressão, então cinco fotos de 4 MB viram um PDF de uns 20 MB. Muitos formulários aceitam bem menos que isso. Passe as fotos antes por <a href="/comprimir-imagem">comprimir imagem</a>, com largura de 1920 pixels e qualidade 80, que ainda deixa um documento de página inteira legível.
+    A maioria das fotos entra no PDF quase com o mesmo peso, então cinco fotos de 4 MB viram um PDF de uns 20 MB. Muitos formulários aceitam bem menos que isso. Passe as fotos antes por <a href="/comprimir-imagem">comprimir imagem</a>, com largura de 1920 pixels e qualidade 80, que ainda deixa um documento de página inteira legível.
   </p>
   <p>
     O texto do PDF feito a partir de fotos não pode ser selecionado nem pesquisado, porque cada página é uma imagem. Se você tem o arquivo digital original, exporte o PDF direto dele.
@@ -99,6 +99,7 @@ const faq = [
 </Ferramenta>
 
 <script>
+  import { orientacaoJpeg } from '../lib/exif';
   import { imagensParaPdf, type ImagemParaPdf, type TamanhoPagina } from '../lib/pdf';
   import { baixar, canvasParaBlob, carregarImagem, ehImagem, formatarBytes, ligarEntrada } from '../lib/arquivos';
   import { ICONE, botaoIcone } from '../lib/icones';
@@ -164,7 +165,11 @@ const faq = [
 
   async function preparar(it: Item): Promise<ImagemParaPdf> {
     const { naturalWidth: w, naturalHeight: h } = it.img;
-    if (it.arquivo.type === 'image/jpeg') return { bytes: new Uint8Array(await it.arquivo.arrayBuffer()), tipo: 'jpg', largura: w, altura: h };
+    if (it.arquivo.type === 'image/jpeg') {
+      const bytes = new Uint8Array(await it.arquivo.arrayBuffer());
+      if (orientacaoJpeg(bytes) === 1) return { bytes, tipo: 'jpg', largura: w, altura: h };
+      // Foto com giro anotado no EXIF: segue e é redesenhada em pé, porque o PDF ignora a anotação.
+    }
     if (it.arquivo.type === 'image/png') return { bytes: new Uint8Array(await it.arquivo.arrayBuffer()), tipo: 'png', largura: w, altura: h };
     const c = document.createElement('canvas');
     c.width = w;
