@@ -1,0 +1,93 @@
+---
+import Guia from '../layouts/Guia.astro';
+import Tabela from '../components/Tabela.astro';
+import { calcularSalario } from '../../../src/lib/salario';
+import { INSS_FAIXAS, FGTS_ALIQUOTA } from '../../../src/lib/tabelas-2026';
+import { arred, calcularINSS, detalharIRRF } from '../../../src/lib/impostos';
+import { brl, pct } from '../../../src/lib/ui';
+
+const SAL = 5400;
+const r = calcularSalario({ bruto: SAL, dependentes: 1, valeTransporte: true, outrosDescontos: 0 });
+let ant = 0;
+const faixas = INSS_FAIXAS.filter((f, i) => i === 0 || SAL > INSS_FAIXAS[i - 1].ate).map((faixa) => {
+  const fatia = Math.min(SAL, faixa.ate) - ant;
+  ant = faixa.ate;
+  return [brl.format(fatia), pct(faixa.aliquota, 1), brl.format(fatia * faixa.aliquota)];
+});
+const linhas = [
+  ['Salário base', brl.format(SAL), ''],
+  ['INSS', '', brl.format(r.inss)],
+  ['Imposto de renda', '', brl.format(r.irrf.imposto)],
+  ['Vale-transporte (6%)', '', brl.format(r.valeTransporte)],
+  ['Líquido', brl.format(r.liquido), ''],
+];
+const hora = arred(3300 / 220);
+const semExtra = calcularINSS(3300);
+const comExtra = calcularINSS(3300 + 10 * hora * 1.5);
+const ir = detalharIRRF(SAL, { inss: r.inss, dependentes: 1, permitirSimplificado: true });
+
+const faq = [
+  { pergunta: 'Por que o líquido muda de um mês pro outro com o mesmo salário?', resposta: 'Horas extras, faltas, adicional noturno, férias e a quantidade de vale-transporte ou refeição mudam o valor. Compare os dois holerites linha por linha e procure o código que apareceu ou sumiu.' },
+  { pergunta: 'O FGTS é descontado do meu salário?', resposta: 'Não. A empresa paga 8% por fora. No holerite ele aparece no rodapé, como informação. Se estiver na coluna de descontos, pergunte ao RH.' },
+  { pergunta: 'Recebo um valor por fora. Isso importa?', resposta: 'Importa. O que não está no holerite não entra no FGTS, no 13º, nas férias, no INSS nem no seguro-desemprego. Guarde comprovantes e mensagens, e procure orientação do sindicato.' },
+  { pergunta: 'Por quanto tempo devo guardar os holerites?', resposta: 'O ideal é guardar até se aposentar, porque eles provam contribuições que faltarem no cadastro do INSS. Salve os PDFs num lugar que não dependa do sistema da empresa.' },
+];
+---
+<Guia
+  slug="como-conferir-holerite"
+  title="Como conferir o holerite: INSS, IR, FGTS e horas extras | Canivetin"
+  description="Aprenda a ler o contracheque e a refazer as contas de INSS, imposto de renda, vale-transporte, horas extras e FGTS com um exemplo completo."
+  h1="Como conferir o holerite em cinco passos"
+  lead="Você não precisa entender todos os códigos. Com cinco contas, dá pra saber se o valor que caiu está certo."
+  revisado="2026-12-26"
+  faq={faq}
+  fontes={['clt', 'inss', 'irrf', 'reducaoIr', 'valeTransporte', 'fgts']}
+>
+  <p>O holerite tem três partes: proventos (o que soma), descontos (o que sai) e o rodapé, com as bases de cálculo. Nosso exemplo tem salário de {brl.format(SAL)}, um dependente e vale-transporte.</p>
+  <Tabela num cabecalho={['Descrição', 'Proventos', 'Descontos']} linhas={linhas} />
+
+  <h2>1. Confira os proventos</h2>
+  <p>Veja se o salário base é o combinado e se o último reajuste da categoria entrou. Depois confira as horas extras com o seu registro de ponto.</p>
+  <p>
+    Na jornada de 44 horas semanais, a hora vale o salário dividido por 220. Com salário de R$ 3.300, são {brl.format(hora)}. A hora extra em dia comum tem acréscimo de pelo menos 50%, então vale <strong>{brl.format(hora * 1.5)}</strong>, e dez horas dão {brl.format(hora * 15)}. Quem faz hora extra com frequência também deve ver uma linha de reflexo no descanso semanal, muitas vezes escrita como DSR.
+  </p>
+
+  <h2>2. Refaça o INSS</h2>
+  <p>O INSS é cobrado por fatias. No salário de {brl.format(SAL)}:</p>
+  <Tabela num cabecalho={['Fatia do salário', 'Alíquota', 'Desconto']} linhas={faixas} />
+  <p>
+    A soma dá <strong>{brl.format(r.inss)}</strong>, ou {pct(r.inss / SAL, 1)} do salário, e não os 14% da última faixa. Um centavo de diferença é arredondamento. Se a empresa aplicou a alíquota cheia sobre tudo, o desconto está errado.
+  </p>
+
+  <h2>3. Refaça o imposto de renda</h2>
+  <p>
+    Primeiro ache a base. Você pode tirar do bruto o INSS e os dependentes, que aqui somam {brl.format(r.inss + 189.59)}, ou o desconto simplificado de R$ 607,20. Vale o maior, então a base fica em {brl.format(ir.base)}.
+  </p>
+  <p>
+    Pela tabela, o imposto seria {brl.format(ir.impostoTabela)}. Como o salário está entre R$ 5.000 e R$ 7.350, entra a redução da Lei 15.270, de {brl.format(ir.reducao)}. Sobram <strong>{brl.format(ir.imposto)}</strong>. Se você tem dependentes, confirme se o RH cadastrou: sem isso, o imposto sai maior.
+  </p>
+
+  <h2>4. Olhe os outros descontos</h2>
+  <ul>
+    <li><strong>Vale-transporte:</strong> até 6% do salário base. Se as passagens custam menos que isso, o desconto é só o custo delas.</li>
+    <li><strong>Plano de saúde e refeição:</strong> compare com o que você autorizou ao entrar.</li>
+    <li><strong>Faltas e atrasos:</strong> confira as datas. Falta sem justificativa pode levar também o descanso da semana.</li>
+    <li><strong>Contribuição sindical:</strong> o imposto sindical deixou de ser automático em 2017. Pra contribuição assistencial, veja na convenção como e até quando se opor.</li>
+    <li><strong>Empréstimo consignado:</strong> confira o número da parcela e o valor do contrato.</li>
+  </ul>
+
+  <h2>5. Compare o rodapé com o extrato do FGTS</h2>
+  <p>
+    O rodapé mostra o FGTS do mês, que é {pct(FGTS_ALIQUOTA)} da remuneração. No exemplo, {brl.format(SAL * FGTS_ALIQUOTA)}. O holerite mostra o valor devido, mas não prova que a empresa depositou. Abra o aplicativo do FGTS e veja se o depósito de cada mês apareceu. A empresa tem até o dia 20 do mês seguinte.
+  </p>
+
+  <h2>Hora extra aumenta os descontos?</h2>
+  <p>
+    Aumenta, mas nunca mais do que o ganho. Com salário de R$ 3.300 e dez horas extras, o bruto sobe {brl.format(hora * 15)} e o INSS passa de {brl.format(semExtra)} pra {brl.format(comExtra)}. Sobram {brl.format(hora * 15 - (comExtra - semExtra))} no bolso.
+  </p>
+
+  <h2>Achou uma diferença?</h2>
+  <p>
+    Escreva pro RH com o mês, a linha e a sua conta, por exemplo: "em novembro foram 12 horas extras no ponto e 8 no holerite". Pedido específico costuma ser resolvido na folha seguinte. Se não houver resposta, procure o sindicato da categoria. Como regra, dá pra cobrar na Justiça os últimos cinco anos, com prazo de dois anos depois da saída.
+  </p>
+</Guia>

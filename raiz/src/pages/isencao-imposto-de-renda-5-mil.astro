@@ -1,0 +1,72 @@
+---
+import Guia from '../layouts/Guia.astro';
+import Tabela from '../components/Tabela.astro';
+import { calcularSalario } from '../../../src/lib/salario';
+import { ANO_TABELAS } from '../../../src/lib/tabelas-2026';
+import { brl, pct } from '../../../src/lib/ui';
+
+const sal = (bruto: number) => calcularSalario({ bruto, dependentes: 0, valeTransporte: false, outrosDescontos: 0 });
+const linhas = [4000, 4500, 5000, 5500, 6000, 6500, 7000, 7350, 8000].map((b) => {
+  const r = sal(b);
+  return [brl.format(b), brl.format(r.irrf.impostoTabela), brl.format(r.irrf.imposto), brl.format(r.irrf.impostoTabela - r.irrf.imposto), brl.format(r.liquido)];
+});
+const a = sal(5000);
+const b = sal(5200);
+const c = sal(7000);
+const d = sal(6000);
+const guardado = (c.liquido - a.liquido) / 2000;
+
+const faq = [
+  { pergunta: 'O limite de R$ 5.000 é do salário bruto ou do líquido?', resposta: 'Do rendimento tributável bruto do mês, antes do INSS. Entram salário, horas extras, comissões e adicionais. Vale-refeição e vale-transporte dentro das regras não entram.' },
+  { pergunta: 'Tenho dois empregos. Cada um tem a sua isenção?', resposta: 'Cada empresa calcula o desconto só com o que ela paga. Na declaração anual, os rendimentos são somados, e pode aparecer imposto a pagar. Vale guardar parte do dinheiro ao longo do ano.' },
+  { pergunta: 'Quem é isento no mês ainda precisa declarar?', resposta: 'Talvez. A obrigação de declarar segue regras próprias, publicadas pela Receita a cada ano, que olham a renda anual, bens e operações. Não ter desconto no mês não dispensa a declaração sozinho.' },
+  { pergunta: 'Dependentes ainda fazem diferença?', resposta: 'Fazem pra quem ganha acima de R$ 5.000. Cada um tira R$ 189,59 da base, mas só ajuda se a soma com o INSS passar do desconto simplificado de R$ 607,20.' },
+];
+---
+<Guia
+  slug="isencao-imposto-de-renda-5-mil"
+  title={`Isenção de imposto de renda até R$ 5 mil em ${ANO_TABELAS}: tabela | Canivetin`}
+  description={`Quanto cada salário deixa de pagar de imposto de renda em ${ANO_TABELAS}, como funciona a redução entre R$ 5.000 e R$ 7.350 e se compensa receber aumento.`}
+  h1="Isenção de imposto de renda até R$ 5 mil: quanto sobra em cada salário"
+  lead={`Desde janeiro de 2026, quem recebe até R$ 5.000 por mês não tem imposto retido. Até R$ 7.350, o desconto cresce aos poucos.`}
+  revisado="2026-12-26"
+  faq={faq}
+  fontes={['reducaoIr', 'irrf', 'inss']}
+>
+  <h2>O imposto antes e depois da redução</h2>
+  <p>A tabela considera um empregado sem dependentes. A segunda coluna mostra o imposto pela tabela comum, e a terceira, o que é descontado de verdade.</p>
+  <Tabela num cabecalho={['Salário bruto', 'Pela tabela', 'Descontado', 'Economia', 'Líquido']} linhas={linhas} />
+  <p>O líquido desconta INSS e imposto de renda. A economia máxima é de {brl.format(a.irrf.impostoTabela)} por mês, exatamente em R$ 5.000, e chega a zero em R$ 7.350.</p>
+
+  <h2>Como a conta funciona</h2>
+  <p>A tabela progressiva não foi trocada. A Lei 15.270/2025 criou um segundo passo:</p>
+  <ol>
+    <li>A empresa calcula o imposto pela tabela, como sempre.</li>
+    <li>Se o rendimento bruto é de até R$ 5.000, a redução zera o imposto.</li>
+    <li>Entre R$ 5.000,01 e R$ 7.350, a redução é R$ 978,62 menos 13,3145% do rendimento bruto.</li>
+    <li>Acima de R$ 7.350, não há redução.</li>
+  </ol>
+  <p>
+    Com salário de R$ 6.000, por exemplo, o INSS é de {brl.format(d.inss)} e a base do imposto fica em {brl.format(d.irrf.base)}. A tabela dá {brl.format(d.irrf.impostoTabela)}, a redução tira {brl.format(d.irrf.reducao)} e o desconto final é de <strong>{brl.format(d.irrf.imposto)}</strong>.
+  </p>
+
+  <h2>Passar de R$ 5.000 faz perder dinheiro?</h2>
+  <p>
+    Não. O líquido sempre sobe quando o bruto sobe. De R$ 5.000 pra R$ 5.200, o líquido vai de {brl.format(a.liquido)} pra {brl.format(b.liquido)}: um ganho de <strong>{brl.format(b.liquido - a.liquido)}</strong>.
+  </p>
+  <p>
+    Mas o ganho é menor do que parece. Entre R$ 5.000 e R$ 7.000, sobra só cerca de <strong>{pct(guardado)}</strong> de cada real a mais, porque três coisas acontecem juntas: o INSS cobra 14% da nova fatia, a tabela do imposto cobra até 27,5% e a redução vai diminuindo. Um aumento de R$ 2.000 no bruto vira {brl.format(c.liquido - a.liquido)} no bolso.
+  </p>
+
+  <h2>O que fazer com essa informação</h2>
+  <ul>
+    <li><strong>Ao negociar aumento nessa faixa</strong>, pergunte também por benefícios que não entram no imposto, como vale-alimentação e plano de saúde. R$ 300 em benefício podem valer mais que R$ 500 no salário.</li>
+    <li><strong>Ao fazer hora extra</strong>, lembre que um mês acima de R$ 5.000 tem imposto só naquele mês. O seguinte volta ao normal.</li>
+    <li><strong>Se paga pensão alimentícia judicial</strong>, ela diminui a base, mas o limite de R$ 5.000 continua sendo comparado com o rendimento bruto.</li>
+  </ul>
+
+  <h2>E na declaração anual?</h2>
+  <p>
+    A mesma lei criou uma redução pro imposto do ano inteiro, com isenção até R$ 60.000 de rendimento tributável. Ela aparece na declaração entregue em 2027, sobre o que você ganhou em 2026. Se o seu salário variou, com meses acima e abaixo de R$ 5.000, o ajuste anual pode devolver parte do que foi descontado.
+  </p>
+</Guia>

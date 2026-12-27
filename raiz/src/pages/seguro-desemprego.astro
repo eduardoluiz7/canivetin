@@ -1,0 +1,79 @@
+---
+import Guia from '../layouts/Guia.astro';
+import Tabela from '../components/Tabela.astro';
+import { parcelaSeguro, parcelasSeguro } from '../../../src/lib/seguro-desemprego';
+import { ANO_TABELAS, SALARIO_MINIMO, SEGURO_DESEMPREGO as T } from '../../../src/lib/tabelas-2026';
+import { brl } from '../../../src/lib/ui';
+
+const valores = [SALARIO_MINIMO, 2000, 2500, 3000, 3500, 4000, 6000].map((m) => {
+  const p = parcelaSeguro(m);
+  return [brl.format(m), brl.format(p), `${Math.round((p / m) * 100)}%`, brl.format(p * 4), brl.format(p * 5)];
+});
+const n = (q: 1 | 2 | 3, m: number) => (parcelasSeguro(q, m) ? `${parcelasSeguro(q, m)} parcelas` : 'Não recebe');
+const parcelas = [
+  ['6 a 8 meses', n(1, 6), n(2, 6), n(3, 6)],
+  ['9 a 11 meses', n(1, 9), n(2, 9), n(3, 9)],
+  ['12 a 23 meses', n(1, 12), n(2, 12), n(3, 12)],
+  ['24 meses ou mais', n(1, 24), n(2, 24), n(3, 24)],
+];
+const media = (2800 + 2800 + 3100) / 3;
+
+const faq = [
+  { pergunta: 'Quem pede demissão recebe seguro-desemprego?', resposta: 'Não. O benefício é pra quem foi dispensado sem justa causa, o que inclui a rescisão indireta. Pedido de demissão, acordo e justa causa não dão direito.' },
+  { pergunta: 'Posso receber se tiver MEI ou CNPJ aberto?', resposta: 'A lei exige que você não tenha renda própria suficiente pra se manter. Um CNPJ ativo costuma levar ao bloqueio do pedido, e você precisa mostrar que não tem renda dele. Junte as declarações que provem isso e apresente recurso se for negado.' },
+  { pergunta: 'O que acontece se eu conseguir um emprego?', resposta: 'As parcelas param quando o novo registro começa. Receber o benefício trabalhando, mesmo sem carteira assinada, é irregular e pode exigir devolução.' },
+  { pergunta: 'O seguro-desemprego tem desconto?', resposta: 'O valor da tabela é o da parcela, sem desconto de imposto de renda. Ele também nunca é menor que o salário mínimo.' },
+];
+---
+<Guia
+  slug="seguro-desemprego"
+  title={`Seguro-desemprego ${ANO_TABELAS}: valor, parcelas e quem tem direito | Canivetin`}
+  description={`Tabela do seguro-desemprego de ${ANO_TABELAS} por salário, número de parcelas por tempo de trabalho, requisitos e como fazer o pedido.`}
+  h1={`Seguro-desemprego em ${ANO_TABELAS}: quanto você recebe e por quanto tempo`}
+  lead={`A parcela vai de ${brl.format(SALARIO_MINIMO)} a ${brl.format(T.teto)}. O tempo depende de quantos meses você trabalhou e de quantas vezes já pediu.`}
+  revisado="2026-12-26"
+  faq={faq}
+  fontes={['seguro', 'seguroValores', 'seguroPedido']}
+>
+  <h2>Quanto vale a parcela</h2>
+  <p>O cálculo usa a média dos três últimos salários antes da dispensa:</p>
+  <ul>
+    <li><strong>Até {brl.format(T.faixa1)}:</strong> 80% da média.</li>
+    <li><strong>De {brl.format(T.faixa1 + 0.01)} a {brl.format(T.faixa2)}:</strong> {brl.format(T.baseFaixa2)}, mais metade do que passar de {brl.format(T.faixa1)}.</li>
+    <li><strong>Acima disso:</strong> {brl.format(T.teto)}, que é o teto.</li>
+  </ul>
+  <Tabela num cabecalho={['Média salarial', 'Parcela', 'Do salário', 'Em 4 parcelas', 'Em 5 parcelas']} linhas={valores} />
+  <p>
+    Repare na terceira coluna. Quem ganhava perto do mínimo mantém quase toda a renda, mas quem ganhava R$ 6.000 passa a receber menos da metade. Quanto maior o salário, mais a reserva pessoal e a rescisão precisam cobrir.
+  </p>
+  <p>
+    Exemplo: três últimos salários de R$ 2.800, R$ 2.800 e R$ 3.100. A média é {brl.format(media)} e a parcela fica em <strong>{brl.format(parcelaSeguro(media))}</strong>.
+  </p>
+
+  <h2>Quantas parcelas</h2>
+  <p>Conta o tempo trabalhado nos 36 meses antes da dispensa e se é o seu primeiro, segundo ou terceiro pedido. Fração de 15 dias ou mais vale como mês inteiro.</p>
+  <Tabela cabecalho={['Tempo trabalhado', '1º pedido', '2º pedido', '3º em diante']} linhas={parcelas} />
+
+  <h2>Quem tem direito</h2>
+  <p>Além de ter sido dispensado sem justa causa e estar sem emprego, é preciso ter recebido salário por um tempo mínimo:</p>
+  <ul>
+    <li><strong>No primeiro pedido:</strong> pelo menos 12 meses nos últimos 18.</li>
+    <li><strong>No segundo:</strong> pelo menos 9 meses nos últimos 12.</li>
+    <li><strong>Do terceiro em diante:</strong> cada um dos 6 meses antes da dispensa.</li>
+  </ul>
+  <p>Você também não pode estar recebendo benefício previdenciário contínuo, com exceções como pensão por morte e auxílio-acidente, nem ter outra renda que sustente a família.</p>
+
+  <h2>Como pedir</h2>
+  <ol>
+    <li>Pegue com a empresa o requerimento do seguro-desemprego, que vem com os documentos da rescisão.</li>
+    <li>A partir do 7º dia depois da dispensa, faça o pedido no aplicativo Carteira de Trabalho Digital ou no portal gov.br. O prazo pro trabalhador com carteira assinada costuma ser de até 120 dias.</li>
+    <li>Confira se os vínculos e salários que aparecem estão certos. Erro de cadastro é uma causa comum de demora.</li>
+    <li>Informe uma conta no seu nome. Conta-salário e conta conjunta não são aceitas.</li>
+    <li>Acompanhe pelo aplicativo. Em caso de dúvida ou negativa, ligue 158.</li>
+  </ol>
+
+  <h2>Planeje o intervalo</h2>
+  <p>
+    O serviço do governo informa de 31 a 60 dias corridos pra conclusão. Entre a dispensa e a primeira parcela, você vai depender da rescisão, que a empresa deve pagar em até 10 dias, e do saque do FGTS. Vale separar pelo menos dois meses de contas fixas desse dinheiro antes de quitar dívidas ou fazer compras maiores.
+  </p>
+</Guia>

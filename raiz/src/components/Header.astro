@@ -1,0 +1,16 @@
+---
+import Logo from '../../../src/components/Logo.astro';
+---
+<header class="border-b border-linha bg-folha">
+  <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
+    <a href="/" class="flex items-center gap-2.5 text-tinta" aria-label="Canivetin, página inicial">
+      <Logo class="size-7" />
+      <span class="font-serif text-[1.25rem] font-semibold tracking-[-0.01em]">canivetin</span>
+    </a>
+    <nav class="flex gap-5 text-sm text-grafite sm:gap-6" aria-label="Principal">
+      <a href="/#guias" class="hover:text-cobalto">Guias</a>
+      <a href="https://ferramentas.canivetin.com.br" class="hover:text-cobalto">Ferramentas</a>
+      <a href="https://curriculo.canivetin.com.br" class="hover:text-cobalto">Currículo</a>
+    </nav>
+  </div>
+</header>

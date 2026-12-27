@@ -1,0 +1,77 @@
+---
+import Guia from '../layouts/Guia.astro';
+import Tabela from '../components/Tabela.astro';
+import { calcularRescisao, type ResultadoRescisao } from '../../../src/lib/rescisao';
+import { brl } from '../../../src/lib/ui';
+
+const dias = (anos: number) => Math.min(30 + 3 * anos, 90);
+const linhas = [0, 1, 2, 3, 5, 10, 15, 20].map((a) => [
+  a === 0 ? 'Menos de 1 ano' : a === 20 ? '20 anos ou mais' : `${a} ${a === 1 ? 'ano' : 'anos'}`,
+  `${dias(a)} dias`,
+  brl.format((3000 / 30) * dias(a)),
+  brl.format((3000 / 30) * Math.floor(dias(a) / 2)),
+]);
+const ex = calcularRescisao({ salario: 3000, admissao: '2023-05-02', saida: '2026-11-20', motivo: 'sem-justa-causa', aviso: 'indenizado', feriasVencidas: 0, dependentes: 0, saldoFgts: null, adiantamento13: 0 }) as ResultadoRescisao;
+const projetada = ex.info.dataProjetada.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+const avos13 = ex.proventos.find((p) => p.id === '13')!.detalhe;
+
+const faq = [
+  { pergunta: 'Pedi demissão. Meu aviso também aumenta com o tempo de casa?', resposta: 'Não. O acréscimo de 3 dias por ano é um direito do empregado, então vale quando a empresa demite. Quem pede demissão deve 30 dias.' },
+  { pergunta: 'A empresa pode me dispensar do aviso quando peço demissão?', resposta: 'Pode. Peça a dispensa por escrito, com a data da saída. Sem esse registro, a empresa pode tratar a ausência como aviso não cumprido e descontar os 30 dias.' },
+  { pergunta: 'Fui demitido e consegui outro emprego durante o aviso. Preciso ficar até o fim?', resposta: 'Pela Súmula 276 do TST, a empresa se livra de pagar os dias restantes quando você pede dispensa do cumprimento e comprova o novo emprego. Leve uma carta ou o contrato da nova empresa.' },
+  { pergunta: 'O aviso indenizado paga INSS e imposto de renda?', resposta: 'A calculadora considera que não há desconto de nenhum dos dois sobre o aviso indenizado, por ser indenização. O aviso trabalhado é salário comum e tem os descontos normais.' },
+];
+---
+<Guia
+  slug="aviso-previo"
+  title="Aviso prévio: quantos dias, tabela por tempo de casa e valor | Canivetin"
+  description="Tabela do aviso prévio proporcional de 30 a 90 dias, valor em reais, diferença entre trabalhado e indenizado e o que muda no pedido de demissão."
+  h1="Aviso prévio: quantos dias são e quem paga"
+  lead="São 30 dias mais 3 por ano de casa, até 90. Mas a regra muda conforme quem tomou a decisão de encerrar o contrato."
+  revisado="2026-12-26"
+  faq={faq}
+  fontes={['clt', 'avisoPrevio', 'reforma']}
+>
+  <h2>Tabela por tempo de casa</h2>
+  <p>Os valores consideram salário de R$ 3.000 e demissão pela empresa, com aviso indenizado. A última coluna é o aviso no acordo, pago pela metade.</p>
+  <Tabela num cabecalho={['Anos completos', 'Aviso', 'Valor', 'No acordo']} linhas={linhas} />
+  <p>Só contam anos completos. Quem tem 3 anos e 11 meses de empresa tem {dias(3)} dias, não {dias(4)}. A partir de 20 anos, o aviso para no limite de 90 dias.</p>
+
+  <h2>Quando a empresa demite</h2>
+  <h3>Aviso indenizado</h3>
+  <p>A empresa dispensa você na hora e paga os dias. É o mais comum. O prazo de 10 dias pra receber a rescisão começa no desligamento.</p>
+  <h3>Aviso trabalhado</h3>
+  <p>
+    Você segue trabalhando e pode escolher entre sair duas horas mais cedo por dia ou faltar 7 dias corridos, sem desconto. Essa folga serve pra procurar outro emprego. A escolha é sua, não da empresa.
+  </p>
+  <p>
+    Se o seu aviso passa de 30 dias, a interpretação que prevalece no TST é que a empresa só pode exigir trabalho nos primeiros 30. Os dias a mais são pagos como indenização. A calculadora segue essa linha.
+  </p>
+
+  <h2>Quando é você que pede pra sair</h2>
+  <p>
+    O aviso é de 30 dias, sem redução de jornada. Se você não cumprir e a empresa não dispensar, ela pode descontar um salário da rescisão. Com salário de R$ 3.000, são R$ 3.000 a menos.
+  </p>
+  <p>
+    Um pedido de demissão simples informa a data, diz se você vai cumprir o aviso e, se não for, pede a dispensa. Entregue em duas vias ou por e-mail, e guarde a confirmação de recebimento. A resposta da empresa sobre a dispensa é o documento que evita o desconto.
+  </p>
+
+  <h2>O aviso empurra a data de saída</h2>
+  <p>
+    O aviso indenizado conta como tempo de serviço. Isso pode render mais um avo de 13º e de férias. Veja um caso: admissão em 02/05/2023, demissão com último dia em 20/11/2026.
+  </p>
+  <ul>
+    <li>São 3 anos completos, então o aviso é de <strong>{ex.info.diasAviso} dias</strong>.</li>
+    <li>A data projetada da saída vai pra <strong>{projetada}</strong>.</li>
+    <li>O 13º é pago com <strong>{avos13}</strong>. Pela data real de saída seriam 11/12.</li>
+  </ul>
+  <p>Por isso a data de baixa na carteira pode ser diferente do último dia em que você trabalhou. Se o termo de rescisão ignora a projeção, peça a correção.</p>
+
+  <h2>Confira no seu termo de rescisão</h2>
+  <ul>
+    <li>O tipo do aviso (trabalhado, indenizado ou dispensado) bate com o que aconteceu.</li>
+    <li>O número de dias bate com os seus anos completos na data da saída.</li>
+    <li>A base usa o salário atual mais a média de horas extras e comissões, se você recebia.</li>
+    <li>No aviso trabalhado, os dias de folga da redução não foram descontados como falta.</li>
+  </ul>
+</Guia>

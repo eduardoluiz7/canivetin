@@ -7,6 +7,8 @@ import Base from './Base.astro';
 import Faq from '../components/Faq.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { ferramentas, linkDe } from '../data/ferramentas';
+import { guias, linkDoGuia } from '../data/guias';
+import { FONTES, type IdFonte } from '../data/fontes';
 
 interface Props {
   slug: string;
@@ -17,11 +19,16 @@ interface Props {
   nomeApp: string;
   faq: { pergunta: string; resposta: string }[];
   categoria?: string;
+  /** Leis e tabelas usadas no cálculo, listadas no fim da página. */
+  fontes?: IdFonte[];
 }
 
-const { slug, title, description, h1, lead, nomeApp, faq, categoria = 'FinanceApplication' } = Astro.props;
+const { slug, title, description, h1, lead, nomeApp, faq, categoria = 'FinanceApplication', fontes = [] } = Astro.props;
 const atual = ferramentas.find((f) => f.slug === slug)!;
 const relacionadas = ferramentas.filter((f) => f.slug !== slug && f.categoria === atual.categoria);
+const guiasDaFerramenta = guias.filter((g) => g.ferramenta === slug);
+// Páginas de PDF e imagem ficam sem anúncio até a aprovação do AdSense.
+const comAnuncio = atual.categoria === 'trabalho';
 const site = 'https://ferramentas.canivetin.com.br';
 const url = `${site}/${slug}`;
 
@@ -73,13 +80,31 @@ const schema = [
       <slot name="ferramenta" />
     </div>
 
-    <AdSlot posicao="meio" class="mx-auto mt-16 max-w-3xl" />
+    {comAnuncio && <AdSlot posicao="meio" class="mx-auto mt-16 max-w-3xl" />}
 
     <article class="texto mt-20">
       <slot />
 
       <h2>Perguntas frequentes</h2>
       <Faq itens={faq} />
+
+      {fontes.length > 0 && (
+        <>
+          <h2>Fontes</h2>
+          <ul>
+            {fontes.map((id) => <li><a href={FONTES[id].url} rel="noopener">{FONTES[id].nome}</a></li>)}
+          </ul>
+        </>
+      )}
+
+      {guiasDaFerramenta.length > 0 && (
+        <>
+          <h2>Guias sobre o assunto</h2>
+          <ul>
+            {guiasDaFerramenta.map((g) => <li><a href={linkDoGuia(g)}>{g.nome}</a>: {g.resumo}</li>)}
+          </ul>
+        </>
+      )}
 
       <h2>Outras ferramentas</h2>
       <ul>

@@ -53,12 +53,34 @@ const faq = [
   </div>
 
   <h2>Como juntar PDFs</h2>
+  <ol>
+    <li>Clique em escolher ou arraste os arquivos pra área pontilhada. Dá pra trazer vários de uma vez e adicionar mais depois.</li>
+    <li>Confira a lista: cada arquivo mostra o número de páginas e o tamanho. Um arquivo com problema aparece com o aviso em vermelho e fica de fora.</li>
+    <li>Use as setas pra mudar a ordem e o x pra tirar um arquivo.</li>
+    <li>Clique em juntar. O PDF novo, com o nome pdf-juntado.pdf, é baixado na hora.</li>
+  </ol>
   <p>
-    Clique em escolher ou arraste os arquivos pra área pontilhada. Eles entram na lista na ordem em que foram escolhidos. Use as setas pra mudar a ordem e o x pra tirar um arquivo. Quando estiver tudo certo, clique em juntar: o PDF novo é baixado na hora.
+    As páginas são copiadas sem conversão, então a qualidade e o texto selecionável ficam iguais aos dos arquivos originais. Páginas de tamanhos diferentes também continuam como eram: um A4 seguido de um recibo estreito não é esticado.
   </p>
+
+  <h2>O que se perde ao juntar</h2>
+  <ul>
+    <li><strong>Assinatura digital:</strong> se um dos arquivos foi assinado no gov.br ou com certificado, a assinatura deixa de ser válida no arquivo novo, porque ela protege exatamente o arquivo original. Envie esses documentos separados.</li>
+    <li><strong>Formulário preenchível:</strong> os campos podem parar de aceitar texto. Preencha e salve antes de juntar. Se o que foi digitado não aparecer no resultado, imprima o formulário como PDF e use essa cópia.</li>
+    <li><strong>Sumário lateral:</strong> os marcadores que alguns leitores mostram ao lado das páginas não vão pro arquivo novo.</li>
+  </ul>
+
+  <h2>Antes de enviar um PDF juntado</h2>
   <p>
-    As páginas são copiadas sem conversão, então a qualidade e o texto selecionável ficam iguais aos dos arquivos originais.
+    Em inscrição, matrícula ou processo, o edital costuma dizer a ordem dos documentos e o tamanho máximo do arquivo. Vale seguir esta conferência:
   </p>
+  <ul>
+    <li>Abra o PDF baixado e passe por todas as páginas, procurando folha repetida ou de cabeça pra baixo. Pra corrigir, use <a href="/organizar-pdf">organizar PDF</a>.</li>
+    <li>Compare o tamanho com o limite do site. Juntar não comprime: o resultado pesa mais ou menos a soma dos originais.</li>
+    <li>Se passou do limite e as páginas vieram de fotos, <a href="/comprimir-imagem">diminua as imagens</a> primeiro e monte o PDF de novo em <a href="/imagem-para-pdf">imagens para PDF</a>.</li>
+    <li>Troque o nome do arquivo por algo que quem recebe entenda, como documentos-maria-silva.pdf.</li>
+  </ul>
+
   <h2>Por que sem upload faz diferença</h2>
   <p>
     Contrato, extrato, exame e documento pessoal costumam ir parar em sites de PDF. Aqui o arquivo nunca deixa o seu computador ou celular: o processamento usa a biblioteca pdf-lib dentro da própria página.

@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "dev:raiz": "astro dev --root raiz",
+    "build": "astro build && astro build --root raiz",
     "preview": "astro preview",
     "test": "vitest run"
   },

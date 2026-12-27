@@ -1,0 +1,23 @@
+---
+/** Tabela dos guias. A primeira coluna é o rótulo; `num` alinha as outras à direita, em fonte de números. */
+interface Props { cabecalho: string[]; linhas: string[][]; num?: boolean }
+const { cabecalho, linhas, num = false } = Astro.props;
+---
+<div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+  <table class={`my-6 w-full text-sm ${cabecalho.length > 2 ? "min-w-[30rem]" : ""}`}>
+    <thead>
+      <tr class="border-b border-tinta">
+        {cabecalho.map((c, i) => <th scope="col" class={`py-2 pr-4 align-bottom font-medium text-tinta last:pr-0 ${num && i ? 'text-right' : 'text-left'}`}>{c}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {linhas.map((l) => (
+        <tr class="border-b border-linha">
+          {l.map((c, i) => i === 0
+            ? <th scope="row" class="py-2 pr-4 text-left align-top font-normal text-tinta">{c}</th>
+            : <td class={`py-2 pr-4 align-top last:pr-0 ${num ? 'num text-right' : ''}`}>{c}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

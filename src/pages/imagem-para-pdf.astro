@@ -12,7 +12,7 @@ const faq = [
   {
     pergunta: 'A imagem perde qualidade?',
     resposta:
-      'JPG e PNG entram no PDF do jeito que estão, sem recompressão. Os outros formatos são convertidos pra JPG em alta qualidade.',
+      'JPG e PNG entram no PDF do jeito que estão, sem recompressão. Fotos que o celular salvou giradas e os outros formatos são regravados em JPG de alta qualidade, com perda que não se nota.',
   },
   {
     pergunta: 'Qual tamanho de página escolher?',
@@ -60,12 +60,46 @@ const faq = [
   </div>
 
   <h2>Como transformar imagens em PDF</h2>
+  <ol>
+    <li>Escolha as imagens, arraste pra área pontilhada ou cole um print com Ctrl+V.</li>
+    <li>Confira a ordem das miniaturas e use as setas pra mudar. A primeira imagem vira a primeira página.</li>
+    <li>Escolha o tamanho da página e a margem.</li>
+    <li>Clique em gerar. O PDF é baixado com uma imagem por página.</li>
+  </ol>
+  <p>Em A4 e Carta, a página fica deitada sozinha quando a foto é horizontal.</p>
+
+  <h2>Qual tamanho de página escolher</h2>
+  <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <table class="my-5 w-full min-w-[28rem] text-sm">
+      <thead><tr class="border-b border-tinta text-left"><th class="py-2 pr-4 font-medium text-tinta">Opção</th><th class="py-2 pr-4 font-medium text-tinta">Medida</th><th class="py-2 font-medium text-tinta">Quando usar</th></tr></thead>
+      <tbody class="[&>tr]:border-b [&>tr]:border-linha [&_td]:py-2 [&_td]:pr-4">
+        <tr><td class="text-tinta">A4</td><td class="num">21 × 29,7 cm</td><td>Documentos, inscrições e impressão no Brasil</td></tr>
+        <tr><td class="text-tinta">Carta</td><td class="num">21,6 × 27,9 cm</td><td>Envio pros Estados Unidos e Canadá</td></tr>
+        <tr><td class="text-tinta">Tamanho da foto</td><td>Igual à imagem</td><td>Prints de conversa e arquivos pra ver só na tela</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Com margem pequena, a impressora não corta as bordas. Deixe sem margem só quando o PDF não for impresso.</p>
+
+  <h2>Fotografar documento com o celular</h2>
+  <ul>
+    <li>Apoie o papel numa superfície escura e lisa, perto de uma janela. O flash cria um reflexo que apaga parte do texto, principalmente em RG e CNH plastificados.</li>
+    <li>Segure o celular paralelo à mesa. Se a folha aparece mais estreita em cima, você está inclinando o aparelho.</li>
+    <li>Preencha a tela com o documento, mas deixe as quatro bordas visíveis. Muitos sites recusam foto cortada.</li>
+    <li>Amplie a foto antes de usar. Se você não consegue ler a menor letra, quem recebe também não vai conseguir.</li>
+  </ul>
+
+  <h2>O PDF ficou grande demais?</h2>
   <p>
-    Escolha as imagens (ou cole um print com Ctrl+V). Elas aparecem na ordem em que entraram; use as setas pra mudar. Escolha o tamanho da página e a margem e clique em gerar. Em A4 e Carta, a página fica deitada sozinha quando a foto é horizontal.
+    A maioria das fotos entra no PDF quase com o mesmo peso, então cinco fotos de 4 MB viram um PDF de uns 20 MB. Muitos formulários aceitam bem menos que isso. Passe as fotos antes por <a href="/comprimir-imagem">comprimir imagem</a>, com largura de 1920 pixels e qualidade 80, que ainda deixa um documento de página inteira legível.
+  </p>
+  <p>
+    O texto do PDF feito a partir de fotos não pode ser selecionado nem pesquisado, porque cada página é uma imagem. Se você tem o arquivo digital original, exporte o PDF direto dele.
   </p>
 </Ferramenta>
 
 <script>
+  import { orientacaoJpeg } from '../lib/exif';
   import { imagensParaPdf, type ImagemParaPdf, type TamanhoPagina } from '../lib/pdf';
   import { baixar, canvasParaBlob, carregarImagem, ehImagem, formatarBytes, ligarEntrada } from '../lib/arquivos';
   import { ICONE, botaoIcone } from '../lib/icones';
@@ -131,7 +165,11 @@ const faq = [
 
   async function preparar(it: Item): Promise<ImagemParaPdf> {
     const { naturalWidth: w, naturalHeight: h } = it.img;
-    if (it.arquivo.type === 'image/jpeg') return { bytes: new Uint8Array(await it.arquivo.arrayBuffer()), tipo: 'jpg', largura: w, altura: h };
+    if (it.arquivo.type === 'image/jpeg') {
+      const bytes = new Uint8Array(await it.arquivo.arrayBuffer());
+      if (orientacaoJpeg(bytes) === 1) return { bytes, tipo: 'jpg', largura: w, altura: h };
+      // Foto com giro anotado no EXIF: segue e é redesenhada em pé, porque o PDF ignora a anotação.
+    }
     if (it.arquivo.type === 'image/png') return { bytes: new Uint8Array(await it.arquivo.arrayBuffer()), tipo: 'png', largura: w, altura: h };
     const c = document.createElement('canvas');
     c.width = w;

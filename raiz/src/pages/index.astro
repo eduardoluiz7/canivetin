@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import { guias, SITE_RAIZ } from '../../../src/data/guias';
+import { categorias, ferramentas } from '../../../src/data/ferramentas';
+
+const FERRAMENTAS = 'https://ferramentas.canivetin.com.br';
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Canivetin', url: SITE_RAIZ, inLanguage: 'pt-BR' },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Canivetin',
+    url: SITE_RAIZ,
+    logo: `${SITE_RAIZ}/favicon.svg`,
+    email: 'contato@canivetin.com.br',
+  },
+];
+---
+
+<Base
+  title="Canivetin | Guias e ferramentas de trabalho, dinheiro e documentos"
+  description="Guias com contas feitas sobre rescisão, férias, 13º e salário, mais calculadoras, ferramentas de PDF e gerador de currículo. Grátis e sem cadastro."
+  schema={schema}
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <section class="pt-14 sm:pt-20">
+      <h1 class="max-w-[19ch] text-[2.5rem] font-semibold leading-[1.05] sm:text-[3.75rem]">
+        Entenda a conta e <span class="destaque">resolva logo</span>.
+      </h1>
+      <p class="mt-6 max-w-[56ch] text-lg text-grafite">
+        O Canivetin explica as contas do trabalho com exemplos em reais e tem as ferramentas pra você refazer com os seus números. Também junta PDF, faz foto 3x4 e monta currículo.
+      </p>
+    </section>
+
+    <section id="guias" aria-labelledby="t-guias" class="mt-16 scroll-mt-6">
+      <h2 id="t-guias" class="text-[1.75rem] font-semibold leading-tight">Guias de trabalho e dinheiro</h2>
+      <ul class="mt-5 grid border-t-2 border-tinta md:grid-cols-2 md:gap-x-12">
+        {guias.map((g) => (
+          <li class="border-b border-linha">
+            <a href={`/${g.slug}`} class="guia block py-5">
+              <span class="nome block font-serif text-[1.25rem] font-semibold leading-snug">{g.nome}</span>
+              <span class="mt-1 block text-grafite">{g.resumo}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="t-ferramentas" class="mt-20">
+      <h2 id="t-ferramentas" class="text-[1.75rem] font-semibold leading-tight">Ferramentas</h2>
+      <p class="mt-2 max-w-[60ch] text-grafite">
+        Funcionam no navegador, sem cadastro. Os valores e os arquivos que você usa não são enviados pra nenhum servidor.
+      </p>
+      <div class="mt-6 grid gap-10 md:grid-cols-3 md:gap-12">
+        {categorias.map((c) => (
+          <div class="border-t border-linha-forte pt-4">
+            <h3 class="font-semibold">{c.nome}</h3>
+            <ul class="mt-3 space-y-2">
+              {ferramentas.filter((f) => f.categoria === c.id).map((f) => (
+                <li><a href={f.url ?? `${FERRAMENTAS}/${f.slug}`} class="text-cobalto underline decoration-cobalto/30 underline-offset-3 hover:decoration-cobalto">{f.nome}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="t-como" class="texto mt-20">
+      <h2 id="t-como">De onde vêm os números</h2>
+      <p>
+        Os exemplos dos guias saem dos mesmos cálculos das calculadoras, que seguem a CLT e as tabelas oficiais do ano. Cada guia lista as leis usadas, com link pro texto oficial, e mostra a data da última revisão.
+      </p>
+      <p><a href="/sobre">Conheça o Canivetin</a> ou <a href="/contato">mande uma correção</a>.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .guia .nome { transition: color 150ms ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .guia:hover .nome { color: var(--color-cobalto); }
+  }
+</style>

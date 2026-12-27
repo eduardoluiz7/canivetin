@@ -20,7 +20,7 @@ const faq = [
   },
   {
     pergunta: `Quanto o MEI paga de imposto em ${ANO_TABELAS}?`,
-    resposta: `O MEI de serviços paga um valor fixo por mês, o DAS, de cerca de R$ ${das} em ${ANO_TABELAS} (5% do salário mínimo mais R$ 5 de ISS). O limite de faturamento é de R$ 81 mil por ano. Passou disso, é preciso migrar pra microempresa.`,
+    resposta: `O MEI de serviços paga um valor fixo por mês, o DAS, de cerca de R$ ${das} em ${ANO_TABELAS} (5% do salário mínimo mais R$ 5 de ISS). O limite de faturamento é de R$ 81 mil em 2026 e sobe pra R$ 110 mil em 2027 (Lei Complementar 238/2026). Passou disso, é preciso migrar pra microempresa.`,
   },
   {
     pergunta: 'E se eu estiver no Simples Nacional?',
@@ -43,6 +43,7 @@ const faq = [
   lead="Calcule o valor mínimo da sua hora a partir do quanto você quer ganhar, dos seus custos e do tempo que não vira cobrança."
   nomeApp="Calculadora de preço para freelancers"
   faq={faq}
+  fontes={['mei']}
 >
   <div slot="ferramenta" class="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
     <form id="form" class="space-y-7" novalidate autocomplete="off">

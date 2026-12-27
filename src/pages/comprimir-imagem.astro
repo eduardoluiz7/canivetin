@@ -71,14 +71,45 @@ const faq = [
   </div>
 
   <h2>Como comprimir uma imagem</h2>
-  <p>
-    Escolha as imagens e ajuste a largura máxima e a qualidade. O tamanho novo de cada uma aparece na hora, junto com quanto diminuiu. Quando estiver bom, baixe uma por uma ou todas num .zip.
-  </p>
+  <ol>
+    <li>Escolha as imagens. Dá pra comprimir várias com o mesmo ajuste.</li>
+    <li>Defina a largura máxima. Ela costuma reduzir mais o arquivo que a qualidade.</li>
+    <li>Ajuste a qualidade e veja o tamanho novo de cada imagem mudar na hora.</li>
+    <li>Baixe uma por uma ou todas num .zip.</li>
+  </ol>
+
   <h3>Que largura usar</h3>
   <ul>
     <li><strong>1280 px:</strong> WhatsApp, e-mail e formulários com limite de tamanho.</li>
     <li><strong>1920 px:</strong> sites, blogs e apresentações em tela cheia.</li>
     <li><strong>2560 px ou original:</strong> quando a foto ainda pode ser impressa ou recortada.</li>
+  </ul>
+
+  <h2>Chegar em 1 MB, 500 KB ou 200 KB</h2>
+  <p>Comece pelo ajuste da tabela e olhe o resultado. O tamanho final depende da imagem: folhagem e multidão pesam mais que uma parede lisa.</p>
+  <div class="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+    <table class="my-5 w-full min-w-[28rem] text-sm">
+      <thead><tr class="border-b border-tinta text-left"><th class="py-2 pr-4 font-medium text-tinta">Limite</th><th class="py-2 pr-4 font-medium text-tinta">Largura</th><th class="py-2 pr-4 font-medium text-tinta">Qualidade</th><th class="py-2 font-medium text-tinta">Se ainda passar</th></tr></thead>
+      <tbody class="[&>tr]:border-b [&>tr]:border-linha [&_td]:py-2 [&_td]:pr-4">
+        <tr><td class="num text-tinta">1 MB</td><td class="num">1920</td><td class="num">80</td><td>Baixe a qualidade pra 70</td></tr>
+        <tr><td class="num text-tinta">500 KB</td><td class="num">1920</td><td class="num">70</td><td>Mude a largura pra 1280</td></tr>
+        <tr><td class="num text-tinta">200 KB</td><td class="num">1280</td><td class="num">65</td><td>Recorte o que sobra em volta e tente de novo</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Em foto de documento, abra o resultado e leia a menor letra antes de enviar. Se borrou, prefira diminuir a qualidade a diminuir a largura.</p>
+
+  <h2>Largura e qualidade não são a mesma coisa</h2>
+  <p>
+    A largura decide quantos pixels a imagem tem. Uma foto de 4000 pixels vista numa tela de 1920 joga fora três quartos do que foi baixado. A qualidade decide quanto detalhe o formato pode descartar em cada pedacinho. Acima de 85 quase ninguém nota diferença, e abaixo de 60 aparecem quadradinhos no céu e manchas em volta das letras.
+  </p>
+
+  <h2>Quando comprimir não ajuda</h2>
+  <ul>
+    <li><strong>Print com texto:</strong> um PNG de tela pode ficar maior ao virar JPG, e as letras perdem nitidez. A lista mostra o aumento em vermelho; nesse caso, fique com o original.</li>
+    <li><strong>Logo com fundo transparente:</strong> em JPG, o fundo vira branco. Escolha WebP pra manter a transparência.</li>
+    <li><strong>GIF animado:</strong> só um quadro é salvo, sem a animação.</li>
+    <li><strong>Imagem já comprimida:</strong> cada nova compressão perde um pouco. Parta sempre da foto original.</li>
   </ul>
 </Ferramenta>
 

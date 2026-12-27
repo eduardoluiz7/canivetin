@@ -126,6 +126,18 @@
     height: 1px;
     background: var(--color-linha-forte);
   }
+  .texto ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+  }
+  .texto ol > li {
+    margin-bottom: 0.4rem;
+    padding-left: 0.2rem;
+  }
+  .texto ol > li::marker {
+    color: var(--color-cinza);
+    font-variant-numeric: tabular-nums;
+  }
   .texto strong {
     color: var(--color-tinta);
     font-weight: 600;
